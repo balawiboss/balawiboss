@@ -58,7 +58,7 @@
     const ITEMS = [
       { id:"NK-HOODIE-M", title:"Nike Hoodie Oversize", category:"Hoodies", size:"M", condition:"New", price:280, sold:false, img:"./hoodie.jpg" },
       { id:"UB-SWEAT-1", title:"Umbro Sweatshirt", category:"Hoodies", size:"L", condition:"Like New", price:280, sold:false, img:"./umbro.jpg" },
-      { id:"NK-PANTS-1", title:"Nike Pants Oversize", category:"Pants", size:"L", condition:"Like New", price:200, sold:false, img:"./nike-pntsblue.jpeg" },
+      { id:"NK-PANTS-1", title:"Nike Pants", category:"Pants", size:"M", condition:"Like New", price:250, sold:false, img:"./nike-pntsblue.jpeg" },
       { id:"NK-JKT-1", title:"Nike Jacket 1", category:"Jackets", size:"L", condition:"Like New", price:280, sold:false, img:"./jacket-1.jpg" },
       { id:"NK-JKT-2", title:"Nike Jacket 2", category:"Jackets", size:"L", condition:"Like New", price:280, sold:false, img:"./jacket-2.jpg" },
       { id:"NK-PANTS-2", title:"Nike Pants 2", category:"Pants", size:"L", condition:"Like New", price:280, sold:false, img:"./pants-2.jpg" },
@@ -70,6 +70,35 @@
     const grid = document.getElementById("grid"), filtersEl = document.getElementById("filters");
     const dialog = document.getElementById("order-dialog"), form = document.getElementById("order-form");
     const addonStrip = document.getElementById("addon-strip");
+
+    function renderFilters() {
+      const cats = ["All", "Available", ...new Set(ITEMS.map(i => i.category))];
+      filtersEl.innerHTML = cats.map(c =>
+        `<button class="${c===activeFilter?'active':''}" onclick="setFilter('${c}')">${c}</button>`
+      ).join("");
+    }
+    window.setFilter = c => { activeFilter = c; renderFilters(); renderGrid(); };
+
+    function renderGrid() {
+      const list = ITEMS.filter(i =>
+        activeFilter === "All" ? true : activeFilter === "Available" ? !i.sold : i.category === activeFilter
+      );
+      grid.innerHTML = list.map(i => `
+        <article class="card ${i.sold?'sold':''}">
+          <div class="card-wrap">
+            <img src="${i.img}" alt="${i.title}" />
+            <div class="body">
+              <div><span class="badge">${i.sold?'SOLD':i.condition}</span> <span class="meta">Size ${i.size}</span></div>
+              <strong>${i.title}</strong>
+              <div class="price">${i.price} MAD <span class="meta">+ ${SHIPPING_MAD} MAD shipping</span></div>
+              <button class="${i.sold?'':'active'}" ${i.sold?'disabled':''} onclick="openOrder('${i.id}')">
+                ${i.sold?'Sold Out':'Order (Last Price)'}
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
 
     function getOrderItems() {
       if (!selectedItem) return [];
