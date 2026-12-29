@@ -6,12 +6,14 @@
   <title>Balawiboss Drop</title>
   <style>
     :root{--bg:#0d0f12;--card:#161a20;--text:#f3f5f7;--muted:#9aa3ad;--accent:#e5e7eb;--border:#262c36}
+    body.light{--bg:#f4f6f8;--card:#ffffff;--text:#111418;--muted:#5b6470;--accent:#111418;--border:#d6dce2}
     *{box-sizing:border-box}
     body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}
     header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--border)}
+    .header-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
     .filters{display:flex;gap:8px;flex-wrap:wrap}
     button{cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text);padding:8px 12px;border-radius:8px}
-    button.active{background:var(--accent);color:#0d0f12;font-weight:600}
+    button.active{background:var(--accent);color:var(--bg);font-weight:600}
     button:disabled{opacity:.5;cursor:not-allowed}
     .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;padding:20px;max-width:1160px;margin:0 auto}
     .card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
@@ -20,14 +22,14 @@
     .meta{color:var(--muted);font-size:13px}
     .price{font-weight:700;font-size:16px}
     .sold .card-wrap{opacity:.55}
-    .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:#2b313c}
+    .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:var(--border)}
     dialog{border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);width:min(460px,92vw)}
     label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
     input{width:100%;padding:9px;margin-top:4px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
     .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
     .addon-strip{display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:thin}
     .addon-btn{flex:0 0 132px;text-align:left;padding:6px;background:var(--bg)}
-    .addon-btn.selected{border-color:var(--accent);background:#222934}
+    .addon-btn.selected{border-color:var(--accent);outline:1px solid var(--accent)}
     .addon-btn img{width:100%;height:74px;object-fit:cover;border-radius:6px;display:block;margin-bottom:6px}
     .addon-title{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .addon-meta{font-size:11px;color:var(--muted)}
@@ -36,7 +38,10 @@
 <body>
   <header>
     <strong>BALAWIBOSS DROP</strong>
-    <div class="filters" id="filters"></div>
+    <div class="header-controls">
+      <div class="filters" id="filters"></div>
+      <button type="button" id="theme-btn">Light / فاتح</button>
+    </div>
   </header>
   <main class="grid" id="grid"></main>
 
@@ -83,6 +88,14 @@
     const dialogEl = document.getElementById("order-dialog");
     const formEl = document.getElementById("order-form");
     const addonStripEl = document.getElementById("addon-strip");
+    const themeBtn = document.getElementById("theme-btn");
+
+    const CONDITION_AR = {
+      "New": "جديد",
+      "Like New": "شبه جديد",
+      "Good": "جيد",
+      "Fair": "مقبول"
+    };
 
     function escapeHtml(value) {
       return String(value)
@@ -92,6 +105,17 @@
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
     }
+
+    function applyTheme(isLight) {
+      document.body.classList.toggle("light", isLight);
+      themeBtn.textContent = isLight ? "Dark / داكن" : "Light / فاتح";
+      localStorage.setItem("balawiboss_theme", isLight ? "light" : "dark");
+    }
+
+    applyTheme(localStorage.getItem("balawiboss_theme") === "light");
+    themeBtn.addEventListener("click", () => {
+      applyTheme(!document.body.classList.contains("light"));
+    });
 
     function renderFilters() {
       const categories = ["All", "Available", ...new Set(ITEMS.map(item => item.category))];
@@ -110,8 +134,9 @@
       });
 
       gridEl.innerHTML = visible.map(item => {
-        const badgeText = item.sold ? "SOLD" : item.condition;
-        const btnText = item.sold ? "Sold Out" : "Order (Last Price)";
+        const condAr = CONDITION_AR[item.condition] || "شبه جديد";
+        const badgeText = item.sold ? "SOLD / مباع" : `${item.condition} / ${condAr}`;
+        const btnText = item.sold ? "Sold Out / نفذت الكمية" : "Order / اطلب";
         const btnClass = item.sold ? "" : "active";
         const disabledAttr = item.sold ? "disabled" : "";
         return `
@@ -121,7 +146,7 @@
               <div class="body">
                 <div>
                   <span class="badge">${escapeHtml(badgeText)}</span>
-                  <span class="meta">Size ${escapeHtml(item.size)}</span>
+                  <span class="meta">Size / المقاس ${escapeHtml(item.size)}</span>
                 </div>
                 <strong>${escapeHtml(item.title)}</strong>
                 <div class="price">${Number(item.price)} MAD <span class="meta">+ ${SHIPPING_MAD} MAD shipping / التوصيل</span></div>
