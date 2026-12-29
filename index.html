@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Balawiboss Drop</title>
+  <style>
+    :root{--bg:#0d0f12;--card:#161a20;--text:#f3f5f7;--muted:#9aa3ad;--accent:#e5e7eb;--border:#262c36}
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}
+    header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--border)}
+    .filters{display:flex;gap:8px;flex-wrap:wrap}
+    button{cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text);padding:8px 12px;border-radius:8px}
+    button.active{background:var(--accent);color:#0d0f12;font-weight:600}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;padding:20px;max-width:1160px;margin:0 auto}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+    .card img{width:100%;height:240px;object-fit:cover;background:#111}
+    .body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+    .meta{color:var(--muted);font-size:13px}
+    .price{font-weight:700;font-size:16px}
+    .sold .card-wrap{opacity:.5}
+    .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:#2b313c}
+    dialog{border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);width:min(420px,92vw)}
+    label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
+    input{width:100%;padding:9px;margin-top:4px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
+    .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+  </style>
+</head>
+<body>
+  <header>
+    <strong id="store-title">BALAWIBOSS DROP</strong>
+    <div class="filters" id="filters"></div>
+  </header>
+  <main class="grid" id="grid"></main>
+
+  <dialog id="order-dialog">
+    <form id="order-form">
+      <h3 id="modal-item" style="margin:0 0 4px"></h3>
+      <div class="meta" id="modal-summary"></div>
+      <label>Full Name <input name="name" required /></label>
+      <label>Phone <input name="phone" required /></label>
+      <label>City <input name="city" required /></label>
+      <label>Notes <input name="notes" placeholder="Optional" /></label>
+      <div class="actions">
+        <button type="button" id="cancel-btn">Cancel</button>
+        <button type="submit" class="active">Confirm Order</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const SHEET_WEBHOOK_URL = "PASTE_APPS_SCRIPT_WEB_APP_URL_HERE";
+    const SHIPPING_MAD = 20;
+    const ITEMS = [
+      { id:"NK-HOODIE-M", title:"Nike Hoodie Oversize", category:"Hoodies", size:"M", condition:"New", price:280, sold:false, img:"./hoodie.jpg" },
+      { id:"UB-SWEAT-1", title:"Umbro Sweatshirt", category:"Hoodies", size:"L", condition:"Like New", price:280, sold:false, img:"./umbro.jpg" },
+      { id:"NK-PANTS-1", title:"Nike Pants", category:"Pants", size:"M", condition:"Like New", price:250, sold:false, img:"./pants.jpg" },
+      { id:"NK-JKT-1", title:"Nike Jacket 1", category:"Jackets", size:"L", condition:"Like New", price:280, sold:false, img:"./jacket-1.jpg" },
+      { id:"NK-JKT-2", title:"Nike Jacket 2", category:"Jackets", size:"L", condition:"Like New", price:280, sold:false, img:"./jacket-2.jpg" },
+      { id:"NK-PANTS-2", title:"Nike Pants 2", category:"Pants", size:"L", condition:"Like New", price:280, sold:false, img:"./pants-2.jpg" },
+      { id:"NK-PANTS-3", title:"Nike Pants 3", category:"Pants", size:"L", condition:"Like New", price:280, sold:false, img:"./pants-3.jpg" },
+      { id:"NK-SET-XL", title:"Nike Ensemble Black", category:"Sets", size:"XL", condition:"Like New", price:400, sold:false, img:"./set.jpg" }
+    ];
+
+    let activeFilter = "All", selectedItem = null;
+    const grid = document.getElementById("grid"), filtersEl = document.getElementById("filters");
+    const dialog = document.getElementById("order-dialog"), form = document.getElementById("order-form");
+
+    function renderFilters() {
+      const cats = ["All", "Available", ...new Set(ITEMS.map(i => i.category))];
+      filtersEl.innerHTML = cats.map(c =>
+        `<button class="${c===activeFilter?'active':''}" onclick="setFilter('${c}')">${c}</button>`
+      ).join("");
+    }
+    window.setFilter = c => { activeFilter = c; renderFilters(); renderGrid(); };
+
+    function renderGrid() {
+      const list = ITEMS.filter(i =>
+        activeFilter === "All" ? true : activeFilter === "Available" ? !i.sold : i.category === activeFilter
+      );
+      grid.innerHTML = list.map(i => `
+        <article class="card ${i.sold?'sold':''}">
+          <div class="card-wrap">
+            <img src="${i.img}" alt="${i.title}" />
+            <div class="body">
+              <div><span class="badge">${i.sold?'SOLD':i.condition}</span> <span class="meta">Size ${i.size}</span></div>
+              <strong>${i.title}</strong>
+              <div class="price">${i.price} MAD <span class="meta">+ ${SHIPPING_MAD} MAD shipping</span></div>
+              <button class="${i.sold?'':'active'}" ${i.sold?'disabled':''} onclick="openOrder('${i.id}')">
+                ${i.sold?'Sold Out':'Order (Last Price)'}
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    window.openOrder = id => {
+      selectedItem = ITEMS.find(i => i.id === id);
+      document.getElementById("modal-item").textContent = `${selectedItem.title} (${selectedItem.size})`;
+      document.getElementById("modal-summary").textContent =
+        `Total: ${selectedItem.price + SHIPPING_MAD} MAD (${selectedItem.price} + ${SHIPPING_MAD} shipping)`;
+      dialog.showModal();
+    };
+
+    document.getElementById("cancel-btn").onclick = () => dialog.close();
+    form.onsubmit = async e => {
+      e.preventDefault();
+      if (!SHEET_WEBHOOK_URL || SHEET_WEBHOOK_URL.includes("PASTE_APPS_SCRIPT_WEB_APP_URL_HERE")) {
+        alert("Add your Apps Script webhook URL in index.html first.");
+        return;
+      }
+      const fd = new FormData(form);
+      const payload = {
+        orderId: "ORD-" + Date.now().toString().slice(-6),
+        timestamp: new Date().toISOString(),
+        item: selectedItem.title, size: selectedItem.size,
+        price: selectedItem.price, shipping: SHIPPING_MAD,
+        total: selectedItem.price + SHIPPING_MAD,
+        name: fd.get("name"), phone: fd.get("phone"),
+        city: fd.get("city"), status: "Pending Call", notes: fd.get("notes") || ""
+      };
+      await fetch(SHEET_WEBHOOK_URL, { method:"POST", mode:"no-cors", body:JSON.stringify(payload) });
+      form.reset(); dialog.close(); alert("Order registered. Expect a confirmation call.");
+    };
+
+    renderFilters(); renderGrid();
+  </script>
+</body>
+</html>
