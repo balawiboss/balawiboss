@@ -5,27 +5,145 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Balawiboss Drop</title>
   <style>
-    :root{--bg:#0d0f12;--card:#161a20;--text:#f3f5f7;--muted:#9aa3ad;--accent:#e5e7eb;--border:#262c36}
-    body.light{--bg:#f4f6f8;--card:#ffffff;--text:#111418;--muted:#5b6470;--accent:#111418;--border:#d6dce2}
+    :root{
+      --bg:#0d0f12;--card:#161a20;--text:#f3f5f7;--muted:#9aa3ad;
+      --accent:#e5e7eb;--border:#262c36;--glow:rgba(255,255,255,.16);
+      --ease:cubic-bezier(.22,1,.36,1)
+    }
+    body.light{
+      --bg:#f4f6f8;--card:#ffffff;--text:#111418;--muted:#5b6470;
+      --accent:#111418;--border:#d6dce2;--glow:rgba(17,20,24,.12)
+    }
     *{box-sizing:border-box}
-    body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}
-    header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--border)}
+    body{
+      margin:0;font-family:system-ui,-apple-system,sans-serif;
+      background:var(--bg);color:var(--text);
+      transition:background-color .45s var(--ease),color .45s var(--ease)
+    }
+    header{
+      position:sticky;top:0;z-index:20;
+      display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;
+      padding:14px 20px;border-bottom:1px solid var(--border);
+      background:color-mix(in srgb,var(--bg) 88%,transparent);
+      backdrop-filter:blur(10px);
+      transition:background-color .45s var(--ease),border-color .45s var(--ease)
+    }
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo-frame{
+      position:relative;width:42px;height:42px;border-radius:12px;
+      display:grid;place-items:center;overflow:hidden;
+      border:1px solid var(--border);background:var(--card);
+      box-shadow:0 0 24px var(--glow);
+      transition:border-color .45s var(--ease),background-color .45s var(--ease),box-shadow .45s var(--ease)
+    }
+    .logo-frame::after{
+      content:"";position:absolute;inset:-35%;pointer-events:none;
+      background:radial-gradient(circle,var(--glow) 0%,transparent 70%);
+      opacity:.85;transform:translateZ(0)
+    }
+    .logo-img{
+      position:absolute;width:72%;height:72%;object-fit:contain;
+      transition:opacity .45s var(--ease),transform .45s var(--ease);
+      will-change:opacity,transform
+    }
+    .logo-white{opacity:1}
+    .logo-black{opacity:0}
+    body.light .logo-white{opacity:0;transform:scale(.94)}
+    body.light .logo-black{opacity:1;transform:scale(1)}
+    body:not(.light) .logo-white{transform:scale(1)}
+    body:not(.light) .logo-black{transform:scale(.94)}
+
     .header-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
     .filters{display:flex;gap:8px;flex-wrap:wrap}
-    button{cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text);padding:8px 12px;border-radius:8px}
+    button{
+      cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text);
+      padding:8px 12px;border-radius:8px;position:relative;overflow:hidden;
+      transition:transform .22s var(--ease),background-color .35s var(--ease),border-color .35s var(--ease),color .35s var(--ease)
+    }
+    button:active{transform:scale(.97)}
     button.active{background:var(--accent);color:var(--bg);font-weight:600}
-    button:disabled{opacity:.5;cursor:not-allowed}
+    button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+    .order-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px}
+    .order-btn .btn-mark{
+      width:7px;height:7px;border-radius:999px;background:currentColor;
+      box-shadow:0 0 10px currentColor;opacity:.7;flex:0 0 auto
+    }
+
+    .icon-btn{width:40px;height:40px;padding:0;display:grid;place-items:center}
+    .icon-btn svg{width:18px;height:18px;transition:transform .45s var(--ease)}
+    body.light .icon-btn svg{transform:rotate(180deg)}
+
+    .section-wrap{max-width:1160px;margin:0 auto;padding:20px 20px 0}
+    .section-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+    .section-title{margin:0;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+
+    /* Auto-sliding showcase */
+    .ticker{
+      overflow:hidden;border:1px solid var(--border);border-radius:14px;
+      background:var(--card);padding:10px 0;margin-bottom:18px
+    }
+    .ticker-track{
+      display:flex;gap:12px;width:max-content;
+      animation:slideX 36s linear infinite;
+      will-change:transform
+    }
+    .ticker:hover .ticker-track,.ticker:focus-within .ticker-track{animation-play-state:paused}
+    @keyframes slideX{
+      0%{transform:translate3d(0,0,0)}
+      100%{transform:translate3d(-50%,0,0)}
+    }
+    .ticker-pill{
+      display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;
+      border-radius:999px;border:1px solid var(--border);background:var(--bg);
+      white-space:nowrap;flex:0 0 auto
+    }
+    .ticker-pill img{width:36px;height:36px;border-radius:999px;object-fit:cover}
+
+    /* Big hero row (2 or 3 cards) */
+    .hero-grid{display:grid;gap:16px;margin-bottom:8px}
+    .hero-grid.cols-2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+    .hero-grid.cols-3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+    .hero-card .img-box{height:320px}
+
+    /* Normal catalog grid */
     .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;padding:20px;max-width:1160px;margin:0 auto}
-    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-    .card img{width:100%;height:240px;object-fit:cover;background:#111;display:block}
+    .card{
+      background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;
+      display:flex;flex-direction:column;
+      animation:cardIn .45s var(--ease) both;
+      transition:transform .28s var(--ease),border-color .28s var(--ease),background-color .45s var(--ease)
+    }
+    @media (hover:hover){
+      .card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
+    }
+    @keyframes cardIn{
+      from{opacity:0;transform:translate3d(0,10px,0)}
+      to{opacity:1;transform:translate3d(0,0,0)}
+    }
+    .img-box{position:relative;height:240px;background:#111;overflow:hidden}
+    .card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s var(--ease)}
+    @media (hover:hover){.card:hover img{transform:scale(1.03)}}
     .body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
     .meta{color:var(--muted);font-size:13px}
     .price{font-weight:700;font-size:16px}
-    .sold .card-wrap{opacity:.55}
+    .sold .card-wrap{opacity:.58}
     .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:var(--border)}
-    dialog{border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);width:min(460px,92vw)}
+
+    dialog{
+      border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);
+      width:min(460px,92vw);animation:popIn .26s var(--ease) both
+    }
+    dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
+    @keyframes popIn{
+      from{opacity:0;transform:translate3d(0,8px,0) scale(.98)}
+      to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+    }
     label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
-    input{width:100%;padding:9px;margin-top:4px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
+    input{
+      width:100%;padding:9px;margin-top:4px;border-radius:8px;
+      border:1px solid var(--border);background:var(--bg);color:var(--text)
+    }
     .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
     .addon-strip{display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:thin}
     .addon-btn{flex:0 0 132px;text-align:left;padding:6px;background:var(--bg)}
@@ -33,16 +151,44 @@
     .addon-btn img{width:100%;height:74px;object-fit:cover;border-radius:6px;display:block;margin-bottom:6px}
     .addon-title{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .addon-meta{font-size:11px;color:var(--muted)}
+
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+    }
   </style>
 </head>
 <body>
   <header>
-    <strong>BALAWIBOSS DROP</strong>
+    <div class="brand">
+      <strong>BALAWIBOSS DROP</strong>
+      <div class="logo-frame" aria-hidden="true">
+        <img class="logo-img logo-white" src="./logo-white.png" alt="" />
+        <img class="logo-img logo-black" src="./logo-black.png" alt="" />
+      </div>
+    </div>
     <div class="header-controls">
       <div class="filters" id="filters"></div>
-      <button type="button" id="theme-btn">Light / فاتح</button>
+      <button type="button" class="icon-btn" id="theme-btn" aria-label="Toggle Light/Dark Theme" title="Light / Dark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+        </svg>
+      </button>
     </div>
   </header>
+
+  <section class="section-wrap">
+    <div class="ticker" aria-label="Auto sliding drop showcase">
+      <div class="ticker-track" id="ticker-track"></div>
+    </div>
+
+    <div class="section-head">
+      <h2 class="section-title">Spotlight / المختارات</h2>
+      <span class="meta" id="hero-count-label"></span>
+    </div>
+    <div class="hero-grid" id="hero-grid"></div>
+  </section>
+
   <main class="grid" id="grid"></main>
 
   <dialog id="order-dialog">
@@ -60,7 +206,10 @@
       <label>Notes / ملاحظات <input name="notes" placeholder="Optional / اختياري" /></label>
       <div class="actions">
         <button type="button" id="cancel-btn">Cancel / إلغاء</button>
-        <button type="submit" class="active">Confirm Order / تأكيد الطلب</button>
+        <button type="submit" class="active order-btn">
+          <span class="btn-mark" aria-hidden="true"></span>
+          <span>Confirm Order / تأكيد الطلب</span>
+        </button>
       </div>
     </form>
   </dialog>
@@ -68,27 +217,24 @@
   <script>
     const SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxpyYxbiXJ1gqhwEHvNxynRAop9H3PkE138Ar843HUNywBebJurGx88MumeDMOWA4vk/exec";
     const SHIPPING_MAD = 20;
+
+    // Controls:
+    // 1. HERO_COUNT: 2 or 3 cards in the big hero row
+    // 2. HERO_IDS: exact item IDs to force into the hero row (empty [] = auto-pick featured/available)
+    // 3. Per item: hidden (true/false), featured (true/false), order (lower shows first)
+    const HERO_COUNT = 2;
+    const HERO_IDS = ["NK-HOODIE-M", "NK-SET-XL"];
+
     const ITEMS = [
-      { id:"NK-HOODIE-M", title:"Nike Hoodie Oversize", category:"Hoodies", size:"M", condition:"New", price:280, sold:false, img:"./hoodie.jpg" },
-      { id:"UB-SWEAT-1", title:"Umbro Sweatshirt", category:"Hoodies", size:"L", condition:"Like New", price:280, sold:false, img:"./umbro.jpg" },
-      { id:"NK-PANTS-1", title:"Nike Pants Oversize", category:"Pants", size:"L", condition:"Like New", price:200, sold:false, img:"./nike-pntsblue.jpeg" },
-      { id:"NK-JKT-1", title:"Nike Jacket 1", category:"Jackets", size:"L", condition:"Like New", price:280, sold:false, img:"./jacket-1.jpg" },
-      { id:"NK-JKT-2", title:"Nike Jacket 2", category:"Jackets", size:"L", condition:"Like New", price:280, sold:false, img:"./jacket-2.jpg" },
-      { id:"NK-PANTS-2", title:"Nike Pants 2", category:"Pants", size:"L", condition:"Like New", price:280, sold:false, img:"./pants-2.jpg" },
-      { id:"NK-PANTS-3", title:"Nike Pants 3", category:"Pants", size:"L", condition:"Like New", price:280, sold:false, img:"./pants-3.jpg" },
-      { id:"NK-SET-XL", title:"Nike Ensemble Black", category:"Sets", size:"XL", condition:"Like New", price:400, sold:false, img:"./set.jpg" }
+      { id:"NK-HOODIE-M", title:"Nike Hoodie Oversize", category:"Hoodies", size:"M", condition:"New", price:280, sold:false, hidden:false, featured:true, order:1, img:"./hoodie.jpg" },
+      { id:"UB-SWEAT-1", title:"Umbro Sweatshirt", category:"Hoodies", size:"L", condition:"Like New", price:280, sold:false, hidden:false, featured:false, order:2, img:"./umbro.jpg" },
+      { id:"NK-PANTS-1", title:"Nike Pants Oversize", category:"Pants", size:"L", condition:"Like New", price:200, sold:false, hidden:false, featured:false, order:3, img:"./nike-pntsblue.jpeg" },
+      { id:"NK-JKT-1", title:"Nike Jacket 1", category:"Jackets", size:"L", condition:"Like New", price:280, sold:false, hidden:false, featured:false, order:4, img:"./jacket-1.jpg" },
+      { id:"NK-JKT-2", title:"Nike Jacket 2", category:"Jackets", size:"L", condition:"Like New", price:280, sold:false, hidden:false, featured:false, order:5, img:"./jacket-2.jpg" },
+      { id:"NK-PANTS-2", title:"Nike Pants 2", category:"Pants", size:"L", condition:"Like New", price:280, sold:false, hidden:false, featured:false, order:6, img:"./pants-2.jpg" },
+      { id:"NK-PANTS-3", title:"Nike Pants 3", category:"Pants", size:"L", condition:"Like New", price:280, sold:false, hidden:false, featured:false, order:7, img:"./pants-3.jpg" },
+      { id:"NK-SET-XL", title:"Nike Ensemble Black", category:"Sets", size:"XL", condition:"Like New", price:400, sold:false, hidden:false, featured:true, order:8, img:"./set.jpg" }
     ];
-
-    let activeFilter = "All";
-    let selectedItem = null;
-    let selectedAddons = new Set();
-
-    const gridEl = document.getElementById("grid");
-    const filtersEl = document.getElementById("filters");
-    const dialogEl = document.getElementById("order-dialog");
-    const formEl = document.getElementById("order-form");
-    const addonStripEl = document.getElementById("addon-strip");
-    const themeBtn = document.getElementById("theme-btn");
 
     const CONDITION_AR = {
       "New": "جديد",
@@ -96,6 +242,20 @@
       "Good": "جيد",
       "Fair": "مقبول"
     };
+
+    let activeFilter = "All";
+    let selectedItem = null;
+    let selectedAddons = new Set();
+
+    const gridEl = document.getElementById("grid");
+    const heroGridEl = document.getElementById("hero-grid");
+    const heroLabelEl = document.getElementById("hero-count-label");
+    const tickerTrackEl = document.getElementById("ticker-track");
+    const filtersEl = document.getElementById("filters");
+    const dialogEl = document.getElementById("order-dialog");
+    const formEl = document.getElementById("order-form");
+    const addonStripEl = document.getElementById("addon-strip");
+    const themeBtn = document.getElementById("theme-btn");
 
     function escapeHtml(value) {
       return String(value)
@@ -108,7 +268,7 @@
 
     function applyTheme(isLight) {
       document.body.classList.toggle("light", isLight);
-      themeBtn.textContent = isLight ? "Dark / داكن" : "Light / فاتح";
+      themeBtn.setAttribute("aria-pressed", String(isLight));
       localStorage.setItem("balawiboss_theme", isLight ? "light" : "dark");
     }
 
@@ -117,8 +277,104 @@
       applyTheme(!document.body.classList.contains("light"));
     });
 
+    function getCatalogItems() {
+      return ITEMS
+        .filter(item => !item.hidden)
+        .slice()
+        .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+    }
+
+    function getHeroItems() {
+      const catalog = getCatalogItems();
+      const targetCount = Math.min(3, Math.max(2, Number(HERO_COUNT) || 2));
+      const picked = [];
+      const seen = new Set();
+
+      for (const id of HERO_IDS) {
+        const match = catalog.find(item => item.id === id && !seen.has(item.id));
+        if (match) {
+          picked.push(match);
+          seen.add(match.id);
+        }
+        if (picked.length === targetCount) return picked;
+      }
+
+      for (const item of catalog) {
+        if (item.featured && !seen.has(item.id)) {
+          picked.push(item);
+          seen.add(item.id);
+        }
+        if (picked.length === targetCount) return picked;
+      }
+
+      for (const item of catalog) {
+        if (!seen.has(item.id)) {
+          picked.push(item);
+          seen.add(item.id);
+        }
+        if (picked.length === targetCount) return picked;
+      }
+
+      return picked;
+    }
+
+    function cardMarkup(item, isHero = false) {
+      const condAr = CONDITION_AR[item.condition] || "شبه جديد";
+      const badgeText = item.sold ? "SOLD / مباع" : `${item.condition} / ${condAr}`;
+      const btnText = item.sold ? "Sold Out / نفذت الكمية" : "Order / اطلب";
+      const btnClass = item.sold ? "" : "active order-btn";
+      const disabledAttr = item.sold ? "disabled" : "";
+      const markHtml = item.sold ? "" : `<span class="btn-mark" aria-hidden="true"></span>`;
+
+      return `
+        <article class="card ${isHero ? "hero-card" : ""} ${item.sold ? "sold" : ""}">
+          <div class="card-wrap">
+            <div class="img-box">
+              <img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.title)}" loading="lazy" />
+            </div>
+            <div class="body">
+              <div>
+                <span class="badge">${escapeHtml(badgeText)}</span>
+                <span class="meta">Size / المقاس ${escapeHtml(item.size)}</span>
+              </div>
+              <strong>${escapeHtml(item.title)}</strong>
+              <div class="price">${Number(item.price)} MAD <span class="meta">+ ${SHIPPING_MAD} MAD shipping / التوصيل</span></div>
+              <button type="button" class="${btnClass}" ${disabledAttr} data-order-id="${escapeHtml(item.id)}">
+                ${markHtml}<span>${btnText}</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderTicker() {
+      const available = getCatalogItems().filter(item => !item.sold);
+      const source = available.length ? available : getCatalogItems();
+      if (!source.length) {
+        tickerTrackEl.innerHTML = "";
+        return;
+      }
+      const pills = source.map(item => `
+        <button type="button" class="ticker-pill" data-order-id="${escapeHtml(item.id)}">
+          <img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.title)}" />
+          <span>${escapeHtml(item.title)} · ${Number(item.price)} MAD</span>
+        </button>
+      `).join("");
+      tickerTrackEl.innerHTML = pills + pills;
+    }
+
+    function renderHero() {
+      const count = Math.min(3, Math.max(2, Number(HERO_COUNT) || 2));
+      heroGridEl.className = `hero-grid cols-${count}`;
+      const heroItems = getHeroItems();
+      heroLabelEl.textContent = `${heroItems.length} / ${count}`;
+      heroGridEl.innerHTML = heroItems.map(item => cardMarkup(item, true)).join("");
+    }
+
     function renderFilters() {
-      const categories = ["All", "Available", ...new Set(ITEMS.map(item => item.category))];
+      const catalog = getCatalogItems();
+      const categories = ["All", "Available", ...new Set(catalog.map(item => item.category))];
       filtersEl.innerHTML = categories.map(cat => {
         const activeClass = cat === activeFilter ? "active" : "";
         const safeCat = escapeHtml(cat);
@@ -127,41 +383,19 @@
     }
 
     function renderGrid() {
-      const visible = ITEMS.filter(item => {
+      const catalog = getCatalogItems();
+      const visible = catalog.filter(item => {
         if (activeFilter === "All") return true;
         if (activeFilter === "Available") return !item.sold;
         return item.category === activeFilter;
       });
-
-      gridEl.innerHTML = visible.map(item => {
-        const condAr = CONDITION_AR[item.condition] || "شبه جديد";
-        const badgeText = item.sold ? "SOLD / مباع" : `${item.condition} / ${condAr}`;
-        const btnText = item.sold ? "Sold Out / نفذت الكمية" : "Order / اطلب";
-        const btnClass = item.sold ? "" : "active";
-        const disabledAttr = item.sold ? "disabled" : "";
-        return `
-          <article class="card ${item.sold ? "sold" : ""}">
-            <div class="card-wrap">
-              <img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.title)}" />
-              <div class="body">
-                <div>
-                  <span class="badge">${escapeHtml(badgeText)}</span>
-                  <span class="meta">Size / المقاس ${escapeHtml(item.size)}</span>
-                </div>
-                <strong>${escapeHtml(item.title)}</strong>
-                <div class="price">${Number(item.price)} MAD <span class="meta">+ ${SHIPPING_MAD} MAD shipping / التوصيل</span></div>
-                <button type="button" class="${btnClass}" ${disabledAttr} data-order-id="${escapeHtml(item.id)}">${btnText}</button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("");
+      gridEl.innerHTML = visible.map(item => cardMarkup(item, false)).join("");
     }
 
     function getOrderItems() {
       if (!selectedItem) return [];
       const extras = ITEMS.filter(
-        item => selectedAddons.has(item.id) && item.id !== selectedItem.id && !item.sold
+        item => !item.hidden && selectedAddons.has(item.id) && item.id !== selectedItem.id && !item.sold
       );
       return [selectedItem, ...extras];
     }
@@ -183,7 +417,7 @@
 
     function renderAddonStrip() {
       if (!selectedItem) return;
-      const available = ITEMS.filter(item => !item.sold && item.id !== selectedItem.id);
+      const available = getCatalogItems().filter(item => !item.sold && item.id !== selectedItem.id);
       if (!available.length) {
         addonStripEl.innerHTML = `<span class="meta">No other available items / لا توجد قطع أخرى متاحة</span>`;
         return;
@@ -203,7 +437,7 @@
 
     function openOrder(id) {
       const found = ITEMS.find(item => item.id === id);
-      if (!found || found.sold) return;
+      if (!found || found.sold || found.hidden) return;
       selectedItem = found;
       selectedAddons = new Set();
       renderAddonStrip();
@@ -219,11 +453,15 @@
       renderGrid();
     });
 
-    gridEl.addEventListener("click", event => {
+    function handleOrderClick(event) {
       const btn = event.target.closest("button[data-order-id]");
       if (!btn || btn.disabled) return;
       openOrder(btn.dataset.orderId);
-    });
+    }
+
+    gridEl.addEventListener("click", handleOrderClick);
+    heroGridEl.addEventListener("click", handleOrderClick);
+    tickerTrackEl.addEventListener("click", handleOrderClick);
 
     addonStripEl.addEventListener("click", event => {
       const btn = event.target.closest("button[data-addon-id]");
@@ -251,8 +489,6 @@
 
       const itemsTotal = bundle.reduce((sum, item) => sum + Number(item.price || 0), 0);
       const fd = new FormData(formEl);
-      const address = String(fd.get("address") || "").trim();
-      const notes = String(fd.get("notes") || "").trim();
 
       const payload = {
         orderId: "ORD-" + Date.now().toString().slice(-6),
@@ -265,9 +501,9 @@
         name: String(fd.get("name") || "").trim(),
         phone: String(fd.get("phone") || "").trim(),
         city: String(fd.get("city") || "").trim(),
-        address,
+        address: String(fd.get("address") || "").trim(),
         status: "Pending Call",
-        notes
+        notes: String(fd.get("notes") || "").trim()
       };
 
       await fetch(SHEET_WEBHOOK_URL, {
@@ -282,6 +518,8 @@
       alert("Order registered. Expect a confirmation call.\nتم تسجيل الطلب. سنتصل بك للتأكيد.");
     });
 
+    renderTicker();
+    renderHero();
     renderFilters();
     renderGrid();
   </script>
