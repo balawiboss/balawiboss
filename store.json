@@ -16,7 +16,7 @@
     { "id": "NK-HOODIE-M", "title": "Nike Hoodie Oversize", "category": "Hoodies", "size": "M", "condition": "New", "price": 280, "sold": false, "hidden": false, "featured": true, "order": 1, "img": "./hoodie.jpg" },
     { "id": "UB-SWEAT-1", "title": "Umbro Sweatshirt", "category": "Hoodies", "size": "L", "condition": "Like New", "price": 280, "sold": true, "hidden": false, "featured": false, "order": 2, "img": "./umbro.jpg" },
     { "id": "NK-PANTS-1", "title": "Nike Pants Oversize", "category": "Pants", "size": "L", "condition": "Like New", "price": 200, "sold": false, "hidden": false, "featured": false, "order": 3, "img": "./nike-pntsblue.jpeg" },
-    { "id": "NK-JKT-1", "title": "Nike Jacket 1", "category": "Jackets", "size": "L", "condition": "Like New", "price": 280, "sold": false, "hidden": false, "featured": false, "order": 4, "img": "./jacket-1.jpg" },
+    { "id": "NK-JKT-1", "title": "Nike Jacket 1", "category": "Jackets", "size": "L", "condition": "Like New", "price": 280, "oldprice": 3OO, "sold": false, "hidden": false, "featured": false, "order": 4, "img": "./jacket-1.jpg" },
     { "id": "NK-JKT-2", "title": "Nike Jacket 2", "category": "Jackets", "size": "L", "condition": "Like New", "price": 280, "sold": false, "hidden": false, "featured": false, "order": 5, "img": "./jacket-2.jpg" },
     { "id": "NK-PANTS-2", "title": "Nike Pants 2", "category": "Pants", "size": "L", "condition": "Like New", "price": 280, "sold": false, "hidden": false, "featured": false, "order": 6, "img": "./pants-2.jpg" },
     { "id": "NK-PANTS-3", "title": "Nike Pants 3", "category": "Pants", "size": "L", "condition": "Like New", "price": 280, "sold": false, "hidden": false, "featured": false, "order": 7, "img": "./pants-3.jpg" },
