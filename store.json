@@ -1,0 +1,685 @@
+{
+
+
+Copy path
+shippingMad
+:
+20
+
+
+Copy path
+
+
+ticker
+:
+{
+
+
+Copy path
+enabled
+:
+true
+
+
+Copy path
+paused
+:
+false
+
+
+Copy path
+speedSec
+:
+36
+
+
+Copy path
+onlyAvailable
+:
+true
+
+
+Copy path
+ids
+:
+[]
+
+
+Copy path
+
+
+hero
+:
+{
+
+
+Copy path
+count
+:
+2
+
+
+Copy path
+
+
+ids
+:
+[
+
+
+Copy path
+0
+:
+"NK-HOODIE-M"
+
+
+Copy path
+1
+:
+"NK-SET-XL"
+
+
+Copy path
+hideSold
+:
+false
+
+
+Copy path
+
+
+items
+:
+[
+
+
+Copy path
+
+
+0
+:
+{
+
+
+Copy path
+id
+:
+"NK-HOODIE-M"
+
+
+Copy path
+title
+:
+"Nike Hoodie Oversize"
+
+
+Copy path
+category
+:
+"Hoodies"
+
+
+Copy path
+size
+:
+"M"
+
+
+Copy path
+condition
+:
+"New"
+
+
+Copy path
+price
+:
+280
+
+
+Copy path
+sold
+:
+false
+
+
+Copy path
+hidden
+:
+false
+
+
+Copy path
+featured
+:
+true
+
+
+Copy path
+order
+:
+1
+
+
+Copy path
+img
+:
+"./hoodie.jpg"
+
+
+Copy path
+
+
+1
+:
+{
+
+
+Copy path
+id
+:
+"UB-SWEAT-1"
+
+
+Copy path
+title
+:
+"Umbro Sweatshirt"
+
+
+Copy path
+category
+:
+"Hoodies"
+
+
+Copy path
+size
+:
+"L"
+
+
+Copy path
+condition
+:
+"Like New"
+
+
+Copy path
+price
+:
+280
+
+
+Copy path
+sold
+:
+false
+
+
+Copy path
+hidden
+:
+false
+
+
+Copy path
+featured
+:
+false
+
+
+Copy path
+order
+:
+2
+
+
+Copy path
+img
+:
+"./umbro.jpg"
+
+
+Copy path
+
+
+2
+:
+{
+
+
+Copy path
+id
+:
+"NK-PANTS-1"
+
+
+Copy path
+title
+:
+"Nike Pants Oversize"
+
+
+Copy path
+category
+:
+"Pants"
+
+
+Copy path
+size
+:
+"L"
+
+
+Copy path
+condition
+:
+"Like New"
+
+
+Copy path
+price
+:
+200
+
+
+Copy path
+sold
+:
+false
+
+
+Copy path
+hidden
+:
+false
+
+
+Copy path
+featured
+:
+false
+
+
+Copy path
+order
+:
+3
+
+
+Copy path
+img
+:
+"./nike-pntsblue.jpeg"
+
+
+Copy path
+
+
+3
+:
+{
+
+
+Copy path
+id
+:
+"NK-JKT-1"
+
+
+Copy path
+title
+:
+"Nike Jacket 1"
+
+
+Copy path
+category
+:
+"Jackets"
+
+
+Copy path
+size
+:
+"L"
+
+
+Copy path
+condition
+:
+"Like New"
+
+
+Copy path
+price
+:
+280
+
+
+Copy path
+sold
+:
+false
+
+
+Copy path
+hidden
+:
+false
+
+
+Copy path
+featured
+:
+false
+
+
+Copy path
+order
+:
+4
+
+
+Copy path
+img
+:
+"./jacket-1.jpg"
+
+
+Copy path
+
+
+4
+:
+{
+
+
+Copy path
+id
+:
+"NK-JKT-2"
+
+
+Copy path
+title
+:
+"Nike Jacket 2"
+
+
+Copy path
+category
+:
+"Jackets"
+
+
+Copy path
+size
+:
+"L"
+
+
+Copy path
+condition
+:
+"Like New"
+
+
+Copy path
+price
+:
+280
+
+
+Copy path
+sold
+:
+false
+
+
+Copy path
+hidden
+:
+false
+
+
+Copy path
+featured
+:
+false
+
+
+Copy path
+order
+:
+5
+
+
+Copy path
+img
+:
+"./jacket-2.jpg"
+
+
+Copy path
+
+
+5
+:
+{
+
+
+Copy path
+id
+:
+"NK-PANTS-2"
+
+
+Copy path
+title
+:
+"Nike Pants 2"
+
+
+Copy path
+category
+:
+"Pants"
+
+
+Copy path
+size
+:
+"L"
+
+
+Copy path
+condition
+:
+"Like New"
+
+
+Copy path
+price
+:
+280
+
+
+Copy path
+sold
+:
+false
+
+
+Copy path
+hidden
+:
+false
+
+
+Copy path
+featured
+:
+false
+
+
+Copy path
+order
+:
+6
+
+
+Copy path
+img
+:
+"./pants-2.jpg"
+
+
+Copy path
+
+
+6
+:
+{
+
+
+Copy path
+id
+:
+"NK-PANTS-3"
+
+
+Copy path
+title
+:
+"Nike Pants 3"
+
+
+Copy path
+category
+:
+"Pants"
+
+
+Copy path
+size
+:
+"L"
+
+
+Copy path
+condition
+:
+"Like New"
+
+
+Copy path
+price
+:
+280
+
+
+Copy path
+sold
+:
+false
+
+
+Copy path
+hidden
+:
+false
+
+
+Copy path
+featured
+:
+false
+
+
+Copy path
+order
+:
+7
+
+
+Copy path
+img
+:
+"./pants-3.jpg"
+
+
+Copy path
+
+
+7
+:
+{
+
+
+Copy path
+id
+:
+"NK-SET-XL"
+
+
+Copy path
+title
+:
+"Nike Ensemble Black"
+
+
+Copy path
+category
+:
+"Sets"
+
+
+Copy path
+size
+:
+"XL"
+
+
+Copy path
+condition
+:
+"Like New"
+
+
+Copy path
+price
+:
+400
+
+
+Copy path
+sold
+:
+false
+
+
+Copy path
+hidden
+:
+false
+
+
+Copy path
+featured
+:
+true
+
+
+Copy path
+order
+:
+8
+
+
+Copy path
+img
+:
+"./set.jpg"
