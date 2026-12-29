@@ -7,12 +7,12 @@
   <style>
     :root{
       --bg:#0d0f12;--card:#161a20;--text:#f3f5f7;--muted:#9aa3ad;
-      --accent:#e5e7eb;--border:#262c36;--glow:rgba(255,255,255,.28);
+      --accent:#e5e7eb;--border:#262c36;--glow:rgba(255,255,255,.32);
       --ease:cubic-bezier(.22,1,.36,1)
     }
     body.light{
       --bg:#f4f6f8;--card:#ffffff;--text:#111418;--muted:#5b6470;
-      --accent:#111418;--border:#d6dce2;--glow:rgba(17,20,24,.22)
+      --accent:#111418;--border:#d6dce2;--glow:rgba(17,20,24,.24)
     }
     *{box-sizing:border-box}
     body{
@@ -32,19 +32,19 @@
 
     .logo-center{
       justify-self:center;display:grid;place-items:center;
-      height:62px;min-width:120px;pointer-events:none
+      height:74px;min-width:150px;pointer-events:none;overflow:visible
     }
     .logo-img{
       grid-area:1/1;
-      max-height:58px;width:auto;max-width:240px;object-fit:contain;
-      filter:drop-shadow(0 0 10px var(--glow));
+      max-height:70px;width:auto;max-width:280px;object-fit:contain;
+      filter:drop-shadow(0 0 12px var(--glow));
       transition:opacity .4s var(--ease),transform .4s var(--ease);
       will-change:opacity,transform
     }
-    .logo-white{opacity:1;transform:scale(1)}
-    .logo-black{opacity:0;transform:scale(.96)}
-    body.light .logo-white{opacity:0;transform:scale(.96)}
-    body.light .logo-black{opacity:1;transform:scale(1)}
+    .logo-white{opacity:1;transform:scale(1.22)}
+    .logo-black{opacity:0;transform:scale(1.12)}
+    body.light .logo-white{opacity:0;transform:scale(1.12)}
+    body.light .logo-black{opacity:1;transform:scale(1.22)}
 
     .header-controls{justify-self:end;display:flex;gap:8px;align-items:center;min-width:0;max-width:100%}
     .filters{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -93,7 +93,7 @@
       border-radius:999px;border:1px solid var(--border);background:var(--bg);flex:0 0 auto
     }
     .ticker-pill img{width:34px;height:34px;border-radius:999px;object-fit:cover}
-    .img-fallback{background:var(--border) !important;opacity:.45}
+    .img-fallback{background:var(--border) !important;opacity:.35}
 
     .hero-grid{display:grid;gap:16px;margin-bottom:6px}
     .hero-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -134,8 +134,12 @@
 
     @media (max-width:860px){
       header.site-header{grid-template-columns:1fr auto auto;padding:8px 12px;gap:8px}
-      .logo-center{height:48px;min-width:0}
-      .logo-img{max-height:46px;max-width:130px}
+      .logo-center{height:58px;min-width:0}
+      .logo-img{max-height:54px;max-width:155px}
+      .logo-white{transform:scale(1.18)}
+      .logo-black{transform:scale(1.18)}
+      body.light .logo-white{transform:scale(1.08)}
+      body.light .logo-black{transform:scale(1.18)}
       .header-controls{
         grid-column:1 / -1;justify-self:stretch;
         overflow-x:auto;scrollbar-width:none;padding-bottom:2px
@@ -158,8 +162,8 @@
     <strong class="brand-title">BALAWIBOSS DROP</strong>
 
     <div class="logo-center" aria-hidden="true">
-      <img class="logo-img logo-white" src="./logo-white.png" alt="" onerror="this.classList.add('img-fallback')" />
-      <img class="logo-img logo-black" src="./logo-black.png" alt="" onerror="this.classList.add('img-fallback')" />
+      <img class="logo-img logo-white" src="./logo-white.png?v=2" alt="" onerror="this.classList.add('img-fallback')" />
+      <img class="logo-img logo-black" src="./logo-black.png?v=2" alt="" onerror="this.classList.add('img-fallback')" />
     </div>
 
     <button type="button" class="icon-btn" id="theme-btn" style="justify-self:end" aria-label="Toggle Light/Dark Theme" title="Light / Dark">
@@ -213,10 +217,15 @@
 
   <script>
     const SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxpyYxbiXJ1gqhwEHvNxynRAop9H3PkE138Ar843HUNywBebJurGx88MumeDMOWA4vk/exec";
+    const FALLBACK_ITEMS = [
+      { id:"NK-PANTS-1", title:"Nike Pants Oversize", category:"Pants", size:"L", condition:"Like New", price:200, sold:false, hidden:false, featured:true, order:1, img:"./nike-pntsblue.jpeg" },
+      { id:"NK-HOODIE-M", title:"Nike Hoodie Oversize", category:"Hoodies", size:"M", condition:"New", price:280, sold:false, hidden:false, featured:true, order:2, img:"./nike-pntsblue.jpeg" }
+    ];
+
     let SHIPPING_MAD = 20;
     let TICKER_ENABLED = true, TICKER_PAUSED = false, TICKER_SPEED_SEC = 36, TICKER_ONLY_AVAILABLE = true, TICKER_IDS = [];
     let HERO_COUNT = 2, HERO_IDS = [], HIDE_SOLD_IN_HERO = false;
-    let ITEMS = [];
+    let ITEMS = FALLBACK_ITEMS.slice();
 
     const CONDITION_AR = { "New":"جديد", "Like New":"شبه جديد", "Good":"جيد", "Fair":"مقبول" };
     let activeFilter = "All", selectedItem = null, selectedAddons = new Set();
@@ -397,9 +406,9 @@
         HERO_COUNT = Number(cfg.hero?.count ?? 2);
         HERO_IDS = Array.isArray(cfg.hero?.ids) ? cfg.hero.ids : [];
         HIDE_SOLD_IN_HERO = Boolean(cfg.hero?.hideSold ?? false);
-        ITEMS = Array.isArray(cfg.items) ? cfg.items : [];
+        if (Array.isArray(cfg.items) && cfg.items.length) ITEMS = cfg.items;
       } catch (err) {
-        console.warn("store.json load failed:", err);
+        console.warn("Using fallback items:", err);
       }
       renderTicker();
       renderHero();
