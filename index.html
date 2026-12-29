@@ -36,6 +36,10 @@
     <form id="order-form">
       <h3 id="modal-item" style="margin:0 0 4px"></h3>
       <div class="meta" id="modal-summary"></div>
+
+      <label>Add Another Item / أضف قطعة أخرى</label>
+      <div id="addon-strip" style="display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:thin"></div>
+
       <label>Full Name / الاسم <input name="name" required /></label>
       <label>Phone / الهاتف <input name="phone" required /></label>
       <label>City / المدينة <input name="city" required /></label>
@@ -62,44 +66,57 @@
       { id:"NK-SET-XL", title:"Nike Ensemble Black", category:"Sets", size:"XL", condition:"Like New", price:400, sold:false, img:"./set.jpg" }
     ];
 
-    let activeFilter = "All", selectedItem = null;
+    let activeFilter = "All", selectedItem = null, selectedAddons = new Set();
     const grid = document.getElementById("grid"), filtersEl = document.getElementById("filters");
     const dialog = document.getElementById("order-dialog"), form = document.getElementById("order-form");
+    const addonStrip = document.getElementById("addon-strip");
 
-    function renderFilters() {
-      const cats = ["All", "Available", ...new Set(ITEMS.map(i => i.category))];
-      filtersEl.innerHTML = cats.map(c =>
-        `<button class="${c===activeFilter?'active':''}" onclick="setFilter('${c}')">${c}</button>`
-      ).join("");
+    function getOrderItems() {
+      if (!selectedItem) return [];
+      const extras = ITEMS.filter(i => selectedAddons.has(i.id) && i.id !== selectedItem.id && !i.sold);
+      return [selectedItem, ...extras];
     }
-    window.setFilter = c => { activeFilter = c; renderFilters(); renderGrid(); };
 
-    function renderGrid() {
-      const list = ITEMS.filter(i =>
-        activeFilter === "All" ? true : activeFilter === "Available" ? !i.sold : i.category === activeFilter
-      );
-      grid.innerHTML = list.map(i => `
-        <article class="card ${i.sold?'sold':''}">
-          <div class="card-wrap">
-            <img src="${i.img}" alt="${i.title}" />
-            <div class="body">
-              <div><span class="badge">${i.sold?'SOLD':i.condition}</span> <span class="meta">Size ${i.size}</span></div>
-              <strong>${i.title}</strong>
-              <div class="price">${i.price} MAD <span class="meta">+ ${SHIPPING_MAD} MAD shipping</span></div>
-              <button class="${i.sold?'':'active'}" ${i.sold?'disabled':''} onclick="openOrder('${i.id}')">
-                ${i.sold?'Sold Out':'Order (Last Price)'}
-              </button>
-            </div>
-          </div>
-        </article>
-      `).join("");
+    function updateModalSummary() {
+      const bundle = getOrderItems();
+      const itemsTotal = bundle.reduce((sum, i) => sum + i.price, 0);
+      const grandTotal = itemsTotal + SHIPPING_MAD;
+      document.getElementById("modal-item").textContent =
+        bundle.length > 1 ? `${bundle.length} Items / ${bundle.length} قطع` : `${selectedItem.title} (${selectedItem.size})`;
+      document.getElementById("modal-summary").textContent =
+        `Total: ${grandTotal} MAD (${itemsTotal} + ${SHIPPING_MAD} shipping / التوصيل) / المجموع: ${grandTotal} درهم`;
     }
+
+    function renderAddonStrip() {
+      const available = ITEMS.filter(i => !i.sold && i.id !== selectedItem.id);
+      if (!available.length) {
+        addonStrip.innerHTML = `<span class="meta">No other available items / لا توجد قطع أخرى متاحة</span>`;
+        return;
+      }
+      addonStrip.innerHTML = available.map(i => {
+        const active = selectedAddons.has(i.id);
+        return `
+          <button type="button" onclick="toggleAddon('${i.id}')" style="flex:0 0 128px;text-align:left;padding:6px;border-color:${active?'var(--accent)':'var(--border)'};background:${active?'#222934':'var(--bg)'}">
+            <img src="${i.img}" alt="${i.title}" style="width:100%;height:74px;object-fit:cover;border-radius:6px;display:block;margin-bottom:6px" />
+            <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${i.title}</div>
+            <div class="meta" style="font-size:11px">${i.size} · ${i.price} MAD ${active ? "✓" : "+"}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    window.toggleAddon = id => {
+      if (selectedAddons.has(id)) selectedAddons.delete(id);
+      else selectedAddons.add(id);
+      renderAddonStrip();
+      updateModalSummary();
+    };
 
     window.openOrder = id => {
       selectedItem = ITEMS.find(i => i.id === id);
-      document.getElementById("modal-item").textContent = `${selectedItem.title} (${selectedItem.size})`;
-      document.getElementById("modal-summary").textContent =
-        `Total: ${selectedItem.price + SHIPPING_MAD} MAD (${selectedItem.price} + ${SHIPPING_MAD} shipping) / المجموع: ${selectedItem.price + SHIPPING_MAD} درهم`;
+      selectedAddons = new Set();
+      renderAddonStrip();
+      updateModalSummary();
       dialog.showModal();
     };
 
@@ -110,18 +127,25 @@
         alert("Add your Apps Script webhook URL in index.html first. / أضف رابط Webhook أولاً.");
         return;
       }
+      const bundle = getOrderItems();
+      const itemsTotal = bundle.reduce((sum, i) => sum + i.price, 0);
       const fd = new FormData(form);
       const address = fd.get("address") || "";
       const notes = fd.get("notes") || "";
       const payload = {
         orderId: "ORD-" + Date.now().toString().slice(-6),
         timestamp: new Date().toISOString(),
-        item: selectedItem.title, size: selectedItem.size,
-        price: selectedItem.price, shipping: SHIPPING_MAD,
-        total: selectedItem.price + SHIPPING_MAD,
-        name: fd.get("name"), phone: fd.get("phone"),
-        city: fd.get("city"), address, status: "Pending Call",
-        notes: address ? `Address: ${address}${notes ? " | " + notes : ""}` : notes
+        item: bundle.map(i => `${i.title} (${i.size})`).join(" + "),
+        size: bundle.map(i => i.size).join(", "),
+        price: itemsTotal,
+        shipping: SHIPPING_MAD,
+        total: itemsTotal + SHIPPING_MAD,
+        name: fd.get("name"),
+        phone: fd.get("phone"),
+        city: fd.get("city"),
+        address,
+        status: "Pending Call",
+        notes
       };
       await fetch(SHEET_WEBHOOK_URL, { method:"POST", mode:"no-cors", body:JSON.stringify(payload) });
       form.reset();
