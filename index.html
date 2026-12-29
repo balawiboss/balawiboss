@@ -7,122 +7,107 @@
   <style>
     :root{
       --bg:#0d0f12;--card:#161a20;--text:#f3f5f7;--muted:#9aa3ad;
-      --accent:#e5e7eb;--border:#262c36;--glow:rgba(255,255,255,.26);
+      --accent:#e5e7eb;--border:#262c36;--glow:rgba(255,255,255,.28);
       --ease:cubic-bezier(.22,1,.36,1)
     }
     body.light{
       --bg:#f4f6f8;--card:#ffffff;--text:#111418;--muted:#5b6470;
-      --accent:#111418;--border:#d6dce2;--glow:rgba(17,20,24,.20)
+      --accent:#111418;--border:#d6dce2;--glow:rgba(17,20,24,.22)
     }
     *{box-sizing:border-box}
     body{
       margin:0;font-family:system-ui,-apple-system,sans-serif;
       background:var(--bg);color:var(--text);
-      transition:background-color .45s var(--ease),color .45s var(--ease)
+      transition:background-color .4s var(--ease),color .4s var(--ease)
     }
+
     header.site-header{
-      position:sticky;top:0;z-index:20;min-height:84px;
-      display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;
-      padding:14px 20px;border-bottom:1px solid var(--border);
-      background:color-mix(in srgb,var(--bg) 88%,transparent);
-      backdrop-filter:blur(10px);
-      transition:background-color .45s var(--ease),border-color .45s var(--ease)
+      position:sticky;top:0;z-index:20;
+      display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
+      padding:10px 18px;border-bottom:1px solid var(--border);
+      background:color-mix(in srgb,var(--bg) 90%,transparent);
+      backdrop-filter:blur(10px)
     }
-    .brand-title{justify-self:start;white-space:nowrap;letter-spacing:.04em}
+    .brand-title{justify-self:start;white-space:nowrap;letter-spacing:.04em;font-size:15px}
+
     .logo-center{
-      position:relative;justify-self:center;
-      display:grid;place-items:center;
-      min-width:220px;height:66px;padding:0 18px;
-      pointer-events:none
-    }
-    .logo-center::before{
-      content:"";position:absolute;inset:-14px -32px;border-radius:999px;
-      background:radial-gradient(ellipse at center,var(--glow) 0%,transparent 70%);
-      opacity:1;transform:translateZ(0);
-      transition:opacity .45s var(--ease)
+      justify-self:center;display:grid;place-items:center;
+      height:62px;min-width:120px;pointer-events:none
     }
     .logo-img{
       grid-area:1/1;
-      max-height:62px;width:auto;max-width:280px;object-fit:contain;
-      filter:drop-shadow(0 0 18px var(--glow)) drop-shadow(0 2px 10px rgba(0,0,0,.35));
-      transition:opacity .45s var(--ease),transform .45s var(--ease),filter .45s var(--ease);
+      max-height:58px;width:auto;max-width:240px;object-fit:contain;
+      filter:drop-shadow(0 0 10px var(--glow));
+      transition:opacity .4s var(--ease),transform .4s var(--ease);
       will-change:opacity,transform
     }
     .logo-white{opacity:1;transform:scale(1)}
     .logo-black{opacity:0;transform:scale(.96)}
     body.light .logo-white{opacity:0;transform:scale(.96)}
     body.light .logo-black{opacity:1;transform:scale(1)}
-    .header-controls{justify-self:end;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-    .filters{display:flex;gap:8px;flex-wrap:wrap}
+
+    .header-controls{justify-self:end;display:flex;gap:8px;align-items:center;min-width:0;max-width:100%}
+    .filters{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+
     button{
       cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text);
-      padding:8px 12px;border-radius:8px;position:relative;overflow:hidden;
-      transition:transform .22s var(--ease),background-color .35s var(--ease),border-color .35s var(--ease),color .35s var(--ease)
+      padding:8px 12px;border-radius:8px;position:relative;overflow:hidden;white-space:nowrap;
+      transition:transform .2s var(--ease),background-color .3s var(--ease),border-color .3s var(--ease),color .3s var(--ease)
     }
     button:active{transform:scale(.97)}
     button.active{background:var(--accent);color:var(--bg);font-weight:600}
     button:disabled{opacity:.5;cursor:not-allowed;transform:none}
 
-    .order-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px}
+    .order-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;width:100%}
     .order-btn .btn-mark{
       width:7px;height:7px;border-radius:999px;background:currentColor;
       box-shadow:0 0 10px currentColor;opacity:.7;flex:0 0 auto
     }
-
-    .icon-btn{width:40px;height:40px;padding:0;display:grid;place-items:center}
-    .icon-btn svg{width:18px;height:18px;transition:transform .45s var(--ease)}
+    .icon-btn{width:38px;height:38px;padding:0;display:grid;place-items:center;flex:0 0 auto}
+    .icon-btn svg{width:18px;height:18px;transition:transform .4s var(--ease)}
     body.light .icon-btn svg{transform:rotate(180deg)}
 
-    .section-wrap{max-width:1160px;margin:0 auto;padding:20px 20px 0}
-    .section-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
-    .section-title{margin:0;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+    .section-wrap{max-width:1160px;margin:0 auto;padding:16px 18px 0}
+    .section-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+    .section-title{margin:0;font-size:14px;letter-spacing:.05em;text-transform:uppercase}
 
-    /* Auto-sliding showcase */
     .ticker{
       overflow:hidden;border:1px solid var(--border);border-radius:14px;
-      background:var(--card);padding:10px 0;margin-bottom:18px
+      background:var(--card);padding:10px 0;margin-bottom:16px
     }
+    .ticker.hidden{display:none}
     .ticker-track{
-      display:flex;gap:12px;width:max-content;
-      animation:slideX 36s linear infinite;
+      display:flex;gap:10px;width:max-content;
+      animation:slideX var(--ticker-dur,36s) linear infinite;
       will-change:transform
     }
-    .ticker:hover .ticker-track,.ticker:focus-within .ticker-track{animation-play-state:paused}
+    .ticker.paused .ticker-track,.ticker:hover .ticker-track,.ticker:focus-within .ticker-track{
+      animation-play-state:paused
+    }
     @keyframes slideX{
       0%{transform:translate3d(0,0,0)}
       100%{transform:translate3d(-50%,0,0)}
     }
     .ticker-pill{
       display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;
-      border-radius:999px;border:1px solid var(--border);background:var(--bg);
-      white-space:nowrap;flex:0 0 auto
+      border-radius:999px;border:1px solid var(--border);background:var(--bg);flex:0 0 auto
     }
-    .ticker-pill img{width:36px;height:36px;border-radius:999px;object-fit:cover}
+    .ticker-pill img{width:34px;height:34px;border-radius:999px;object-fit:cover}
+    .img-fallback{background:var(--border) !important;opacity:.45}
 
-    /* Big hero row (2 or 3 cards) */
-    .hero-grid{display:grid;gap:16px;margin-bottom:8px}
-    .hero-grid.cols-2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
-    .hero-grid.cols-3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+    .hero-grid{display:grid;gap:16px;margin-bottom:6px}
+    .hero-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .hero-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
     .hero-card .img-box{height:320px}
 
-    /* Normal catalog grid */
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;padding:20px;max-width:1160px;margin:0 auto}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;padding:18px;max-width:1160px;margin:0 auto}
     .card{
       background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;
-      display:flex;flex-direction:column;
-      animation:cardIn .45s var(--ease) both;
-      transition:transform .28s var(--ease),border-color .28s var(--ease),background-color .45s var(--ease)
+      display:flex;flex-direction:column;transition:transform .25s var(--ease),border-color .25s var(--ease)
     }
-    @media (hover:hover){
-      .card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
-    }
-    @keyframes cardIn{
-      from{opacity:0;transform:translate3d(0,10px,0)}
-      to{opacity:1;transform:translate3d(0,0,0)}
-    }
+    @media (hover:hover){.card:hover{transform:translateY(-3px)}}
     .img-box{position:relative;height:240px;background:#111;overflow:hidden}
-    .card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s var(--ease)}
-    @media (hover:hover){.card:hover img{transform:scale(1.03)}}
+    .card img{width:100%;height:100%;object-fit:cover;display:block}
     .body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
     .meta{color:var(--muted);font-size:13px}
     .price{font-weight:700;font-size:16px}
@@ -131,13 +116,9 @@
 
     dialog{
       border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);
-      width:min(460px,92vw);animation:popIn .26s var(--ease) both
+      width:min(460px,92vw)
     }
     dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
-    @keyframes popIn{
-      from{opacity:0;transform:translate3d(0,8px,0) scale(.98)}
-      to{opacity:1;transform:translate3d(0,0,0) scale(1)}
-    }
     label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
     input{
       width:100%;padding:9px;margin-top:4px;border-radius:8px;
@@ -152,8 +133,19 @@
     .addon-meta{font-size:11px;color:var(--muted)}
 
     @media (max-width:860px){
-      header.site-header{grid-template-columns:1fr auto}
-      .logo-center{grid-column:1 / -1;order:3;justify-self:center;min-height:60px}
+      header.site-header{grid-template-columns:1fr auto auto;padding:8px 12px;gap:8px}
+      .logo-center{height:48px;min-width:0}
+      .logo-img{max-height:46px;max-width:130px}
+      .header-controls{
+        grid-column:1 / -1;justify-self:stretch;
+        overflow-x:auto;scrollbar-width:none;padding-bottom:2px
+      }
+      .header-controls::-webkit-scrollbar{display:none}
+      .filters{flex-wrap:nowrap;justify-content:flex-start}
+      .hero-grid.cols-2,.hero-grid.cols-3{grid-template-columns:1fr}
+      .hero-card .img-box{height:260px}
+      .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
+      .img-box{height:175px}
     }
 
     @media (prefers-reduced-motion:reduce){
@@ -166,23 +158,24 @@
     <strong class="brand-title">BALAWIBOSS DROP</strong>
 
     <div class="logo-center" aria-hidden="true">
-      <img class="logo-img logo-white" src="./logo-white.png" alt="" />
-      <img class="logo-img logo-black" src="./logo-black.png" alt="" />
+      <img class="logo-img logo-white" src="./logo-white.png" alt="" onerror="this.classList.add('img-fallback')" />
+      <img class="logo-img logo-black" src="./logo-black.png" alt="" onerror="this.classList.add('img-fallback')" />
     </div>
+
+    <button type="button" class="icon-btn" id="theme-btn" style="justify-self:end" aria-label="Toggle Light/Dark Theme" title="Light / Dark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+      </svg>
+    </button>
 
     <div class="header-controls">
       <div class="filters" id="filters"></div>
-      <button type="button" class="icon-btn" id="theme-btn" aria-label="Toggle Light/Dark Theme" title="Light / Dark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="4"></circle>
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
-        </svg>
-      </button>
     </div>
   </header>
 
   <section class="section-wrap">
-    <div class="ticker" aria-label="Auto sliding drop showcase">
+    <div class="ticker" id="ticker" aria-label="Auto sliding drop showcase">
       <div class="ticker-track" id="ticker-track"></div>
     </div>
 
@@ -220,40 +213,18 @@
 
   <script>
     const SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxpyYxbiXJ1gqhwEHvNxynRAop9H3PkE138Ar843HUNywBebJurGx88MumeDMOWA4vk/exec";
-    const SHIPPING_MAD = 20;
+    let SHIPPING_MAD = 20;
+    let TICKER_ENABLED = true, TICKER_PAUSED = false, TICKER_SPEED_SEC = 36, TICKER_ONLY_AVAILABLE = true, TICKER_IDS = [];
+    let HERO_COUNT = 2, HERO_IDS = [], HIDE_SOLD_IN_HERO = false;
+    let ITEMS = [];
 
-    // Controls:
-    // 1. HERO_COUNT: 2 or 3 cards in the big hero row
-    // 2. HERO_IDS: exact item IDs to force into the hero row (empty [] = auto-pick featured/available)
-    // 3. Per item: hidden (true/false), featured (true/false), order (lower shows first)
-    const HERO_COUNT = 2;
-    const HERO_IDS = ["NK-HOODIE-M", "NK-SET-XL"];
-
-    const ITEMS = [
-      { id:"NK-HOODIE-M", title:"Nike Hoodie Oversize", category:"Hoodies", size:"M", condition:"New", price:280, sold:false, hidden:false, featured:true, order:1, img:"./hoodie.jpg" },
-      { id:"UB-SWEAT-1", title:"Umbro Sweatshirt", category:"Hoodies", size:"L", condition:"Like New", price:280, sold:false, hidden:false, featured:false, order:2, img:"./umbro.jpg" },
-      { id:"NK-PANTS-1", title:"Nike Pants Oversize", category:"Pants", size:"L", condition:"Like New", price:200, sold:false, hidden:false, featured:false, order:3, img:"./nike-pntsblue.jpeg" },
-      { id:"NK-JKT-1", title:"Nike Jacket 1", category:"Jackets", size:"L", condition:"Like New", price:280, sold:false, hidden:false, featured:false, order:4, img:"./jacket-1.jpg" },
-      { id:"NK-JKT-2", title:"Nike Jacket 2", category:"Jackets", size:"L", condition:"Like New", price:280, sold:false, hidden:false, featured:false, order:5, img:"./jacket-2.jpg" },
-      { id:"NK-PANTS-2", title:"Nike Pants 2", category:"Pants", size:"L", condition:"Like New", price:280, sold:false, hidden:false, featured:false, order:6, img:"./pants-2.jpg" },
-      { id:"NK-PANTS-3", title:"Nike Pants 3", category:"Pants", size:"L", condition:"Like New", price:280, sold:false, hidden:false, featured:false, order:7, img:"./pants-3.jpg" },
-      { id:"NK-SET-XL", title:"Nike Ensemble Black", category:"Sets", size:"XL", condition:"Like New", price:400, sold:false, hidden:false, featured:true, order:8, img:"./set.jpg" }
-    ];
-
-    const CONDITION_AR = {
-      "New": "جديد",
-      "Like New": "شبه جديد",
-      "Good": "جيد",
-      "Fair": "مقبول"
-    };
-
-    let activeFilter = "All";
-    let selectedItem = null;
-    let selectedAddons = new Set();
+    const CONDITION_AR = { "New":"جديد", "Like New":"شبه جديد", "Good":"جيد", "Fair":"مقبول" };
+    let activeFilter = "All", selectedItem = null, selectedAddons = new Set();
 
     const gridEl = document.getElementById("grid");
     const heroGridEl = document.getElementById("hero-grid");
     const heroLabelEl = document.getElementById("hero-count-label");
+    const tickerEl = document.getElementById("ticker");
     const tickerTrackEl = document.getElementById("ticker-track");
     const filtersEl = document.getElementById("filters");
     const dialogEl = document.getElementById("order-dialog");
@@ -261,271 +232,182 @@
     const addonStripEl = document.getElementById("addon-strip");
     const themeBtn = document.getElementById("theme-btn");
 
-    function escapeHtml(value) {
-      return String(value)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
+    const escapeHtml = v => String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 
     function applyTheme(isLight) {
       document.body.classList.toggle("light", isLight);
       themeBtn.setAttribute("aria-pressed", String(isLight));
       localStorage.setItem("balawiboss_theme", isLight ? "light" : "dark");
     }
-
     applyTheme(localStorage.getItem("balawiboss_theme") === "light");
-    themeBtn.addEventListener("click", () => {
-      applyTheme(!document.body.classList.contains("light"));
-    });
+    themeBtn.addEventListener("click", () => applyTheme(!document.body.classList.contains("light")));
 
-    function getCatalogItems() {
-      return ITEMS
-        .filter(item => !item.hidden)
-        .slice()
-        .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+    const getCatalogItems = () => ITEMS.filter(i => !i.hidden).slice().sort((a,b) => (a.order ?? 999) - (b.order ?? 999));
+
+    function getTickerItems() {
+      const catalog = getCatalogItems();
+      if (TICKER_IDS.length) {
+        return TICKER_IDS.map(id => catalog.find(i => i.id === id)).filter(Boolean);
+      }
+      return TICKER_ONLY_AVAILABLE ? catalog.filter(i => !i.sold) : catalog;
     }
 
     function getHeroItems() {
-      const catalog = getCatalogItems();
-      const targetCount = Math.min(3, Math.max(2, Number(HERO_COUNT) || 2));
-      const picked = [];
-      const seen = new Set();
-
+      const pool = getCatalogItems().filter(i => !HIDE_SOLD_IN_HERO || !i.sold);
+      const target = Math.min(3, Math.max(2, Number(HERO_COUNT) || 2));
+      const picked = [], seen = new Set();
       for (const id of HERO_IDS) {
-        const match = catalog.find(item => item.id === id && !seen.has(item.id));
-        if (match) {
-          picked.push(match);
-          seen.add(match.id);
-        }
-        if (picked.length === targetCount) return picked;
+        const m = pool.find(i => i.id === id && !seen.has(i.id));
+        if (m) { picked.push(m); seen.add(m.id); }
+        if (picked.length === target) return picked;
       }
-
-      for (const item of catalog) {
-        if (item.featured && !seen.has(item.id)) {
-          picked.push(item);
-          seen.add(item.id);
+      for (const list of [pool.filter(i => i.featured), pool]) {
+        for (const i of list) {
+          if (!seen.has(i.id)) { picked.push(i); seen.add(i.id); }
+          if (picked.length === target) return picked;
         }
-        if (picked.length === targetCount) return picked;
       }
-
-      for (const item of catalog) {
-        if (!seen.has(item.id)) {
-          picked.push(item);
-          seen.add(item.id);
-        }
-        if (picked.length === targetCount) return picked;
-      }
-
       return picked;
     }
 
     function cardMarkup(item, isHero = false) {
       const condAr = CONDITION_AR[item.condition] || "شبه جديد";
-      const badgeText = item.sold ? "SOLD / مباع" : `${item.condition} / ${condAr}`;
+      const badge = item.sold ? "SOLD / مباع" : `${item.condition} / ${condAr}`;
       const btnText = item.sold ? "Sold Out / نفذت الكمية" : "Order / اطلب";
-      const btnClass = item.sold ? "" : "active order-btn";
-      const disabledAttr = item.sold ? "disabled" : "";
-      const markHtml = item.sold ? "" : `<span class="btn-mark" aria-hidden="true"></span>`;
-
+      const mark = item.sold ? "" : `<span class="btn-mark" aria-hidden="true"></span>`;
       return `
         <article class="card ${isHero ? "hero-card" : ""} ${item.sold ? "sold" : ""}">
           <div class="card-wrap">
             <div class="img-box">
-              <img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.title)}" loading="lazy" />
+              <img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.classList.add('img-fallback')" />
             </div>
             <div class="body">
-              <div>
-                <span class="badge">${escapeHtml(badgeText)}</span>
-                <span class="meta">Size / المقاس ${escapeHtml(item.size)}</span>
-              </div>
+              <div><span class="badge">${escapeHtml(badge)}</span> <span class="meta">Size / المقاس ${escapeHtml(item.size)}</span></div>
               <strong>${escapeHtml(item.title)}</strong>
               <div class="price">${Number(item.price)} MAD <span class="meta">+ ${SHIPPING_MAD} MAD shipping / التوصيل</span></div>
-              <button type="button" class="${btnClass}" ${disabledAttr} data-order-id="${escapeHtml(item.id)}">
-                ${markHtml}<span>${btnText}</span>
-              </button>
+              <button type="button" class="${item.sold ? "" : "active order-btn"}" ${item.sold ? "disabled" : ""} data-order-id="${escapeHtml(item.id)}">${mark}<span>${btnText}</span></button>
             </div>
           </div>
-        </article>
-      `;
+        </article>`;
     }
 
     function renderTicker() {
-      const available = getCatalogItems().filter(item => !item.sold);
-      const source = available.length ? available : getCatalogItems();
-      if (!source.length) {
-        tickerTrackEl.innerHTML = "";
-        return;
-      }
-      const pills = source.map(item => `
-        <button type="button" class="ticker-pill" data-order-id="${escapeHtml(item.id)}">
-          <img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.title)}" />
-          <span>${escapeHtml(item.title)} · ${Number(item.price)} MAD</span>
-        </button>
-      `).join("");
+      tickerEl.classList.toggle("hidden", !TICKER_ENABLED);
+      tickerEl.classList.toggle("paused", Boolean(TICKER_PAUSED));
+      tickerTrackEl.style.setProperty("--ticker-dur", `${Math.max(8, Number(TICKER_SPEED_SEC) || 36)}s`);
+      if (!TICKER_ENABLED) return;
+      const items = getTickerItems();
+      const pills = items.map(i => `
+        <button type="button" class="ticker-pill" data-order-id="${escapeHtml(i.id)}">
+          <img src="${escapeHtml(i.img)}" alt="${escapeHtml(i.title)}" onerror="this.classList.add('img-fallback')" />
+          <span>${escapeHtml(i.title)} · ${Number(i.price)} MAD</span>
+        </button>`).join("");
       tickerTrackEl.innerHTML = pills + pills;
     }
 
     function renderHero() {
       const count = Math.min(3, Math.max(2, Number(HERO_COUNT) || 2));
       heroGridEl.className = `hero-grid cols-${count}`;
-      const heroItems = getHeroItems();
-      heroLabelEl.textContent = `${heroItems.length} / ${count}`;
-      heroGridEl.innerHTML = heroItems.map(item => cardMarkup(item, true)).join("");
+      const items = getHeroItems();
+      heroLabelEl.textContent = `${items.length} / ${count}`;
+      heroGridEl.innerHTML = items.map(i => cardMarkup(i, true)).join("");
     }
 
     function renderFilters() {
-      const catalog = getCatalogItems();
-      const categories = ["All", "Available", ...new Set(catalog.map(item => item.category))];
-      filtersEl.innerHTML = categories.map(cat => {
-        const activeClass = cat === activeFilter ? "active" : "";
-        const safeCat = escapeHtml(cat);
-        return `<button type="button" class="${activeClass}" data-filter="${safeCat}">${safeCat}</button>`;
-      }).join("");
+      const cats = ["All", "Available", ...new Set(getCatalogItems().map(i => i.category))];
+      filtersEl.innerHTML = cats.map(c => `<button type="button" class="${c === activeFilter ? "active" : ""}" data-filter="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("");
     }
 
     function renderGrid() {
-      const catalog = getCatalogItems();
-      const visible = catalog.filter(item => {
-        if (activeFilter === "All") return true;
-        if (activeFilter === "Available") return !item.sold;
-        return item.category === activeFilter;
-      });
-      gridEl.innerHTML = visible.map(item => cardMarkup(item, false)).join("");
+      const visible = getCatalogItems().filter(i => activeFilter === "All" ? true : activeFilter === "Available" ? !i.sold : i.category === activeFilter);
+      gridEl.innerHTML = visible.map(i => cardMarkup(i, false)).join("");
     }
 
-    function getOrderItems() {
-      if (!selectedItem) return [];
-      const extras = ITEMS.filter(
-        item => !item.hidden && selectedAddons.has(item.id) && item.id !== selectedItem.id && !item.sold
-      );
-      return [selectedItem, ...extras];
-    }
+    const getOrderItems = () => !selectedItem ? [] : [selectedItem, ...ITEMS.filter(i => !i.hidden && selectedAddons.has(i.id) && i.id !== selectedItem.id && !i.sold)];
 
     function updateModalSummary() {
       if (!selectedItem) return;
       const bundle = getOrderItems();
-      const itemsTotal = bundle.reduce((sum, item) => sum + Number(item.price || 0), 0);
-      const grandTotal = itemsTotal + SHIPPING_MAD;
-
-      document.getElementById("modal-item").textContent =
-        bundle.length > 1
-          ? `${bundle.length} Items / ${bundle.length} قطع`
-          : `${selectedItem.title} (${selectedItem.size})`;
-
-      document.getElementById("modal-summary").textContent =
-        `Total: ${grandTotal} MAD (${itemsTotal} + ${SHIPPING_MAD} shipping / التوصيل) / المجموع: ${grandTotal} درهم`;
+      const sum = bundle.reduce((a,i) => a + Number(i.price || 0), 0);
+      const total = sum + SHIPPING_MAD;
+      document.getElementById("modal-item").textContent = bundle.length > 1 ? `${bundle.length} Items / ${bundle.length} قطع` : `${selectedItem.title} (${selectedItem.size})`;
+      document.getElementById("modal-summary").textContent = `Total: ${total} MAD (${sum} + ${SHIPPING_MAD} shipping / التوصيل) / المجموع: ${total} درهم`;
     }
 
     function renderAddonStrip() {
       if (!selectedItem) return;
-      const available = getCatalogItems().filter(item => !item.sold && item.id !== selectedItem.id);
-      if (!available.length) {
-        addonStripEl.innerHTML = `<span class="meta">No other available items / لا توجد قطع أخرى متاحة</span>`;
-        return;
-      }
-
-      addonStripEl.innerHTML = available.map(item => {
-        const isSelected = selectedAddons.has(item.id);
-        return `
-          <button type="button" class="addon-btn ${isSelected ? "selected" : ""}" data-addon-id="${escapeHtml(item.id)}">
-            <img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.title)}" />
-            <div class="addon-title">${escapeHtml(item.title)}</div>
-            <div class="addon-meta">${escapeHtml(item.size)} · ${Number(item.price)} MAD ${isSelected ? "✓" : "+"}</div>
-          </button>
-        `;
-      }).join("");
+      const avail = getCatalogItems().filter(i => !i.sold && i.id !== selectedItem.id);
+      addonStripEl.innerHTML = avail.length ? avail.map(i => {
+        const sel = selectedAddons.has(i.id);
+        return `<button type="button" class="addon-btn ${sel ? "selected" : ""}" data-addon-id="${escapeHtml(i.id)}"><img src="${escapeHtml(i.img)}" alt="${escapeHtml(i.title)}" onerror="this.classList.add('img-fallback')" /><div class="addon-title">${escapeHtml(i.title)}</div><div class="addon-meta">${escapeHtml(i.size)} · ${Number(i.price)} MAD ${sel ? "✓" : "+"}</div></button>`;
+      }).join("") : `<span class="meta">No other available items / لا توجد قطع أخرى متاحة</span>`;
     }
 
     function openOrder(id) {
-      const found = ITEMS.find(item => item.id === id);
+      const found = ITEMS.find(i => i.id === id);
       if (!found || found.sold || found.hidden) return;
-      selectedItem = found;
-      selectedAddons = new Set();
-      renderAddonStrip();
-      updateModalSummary();
-      dialogEl.showModal();
+      selectedItem = found; selectedAddons = new Set();
+      renderAddonStrip(); updateModalSummary(); dialogEl.showModal();
     }
 
-    filtersEl.addEventListener("click", event => {
-      const btn = event.target.closest("button[data-filter]");
-      if (!btn) return;
-      activeFilter = btn.dataset.filter;
-      renderFilters();
-      renderGrid();
-    });
+    filtersEl.addEventListener("click", e => { const b = e.target.closest("button[data-filter]"); if (!b) return; activeFilter = b.dataset.filter; renderFilters(); renderGrid(); });
+    const onOrderClick = e => { const b = e.target.closest("button[data-order-id]"); if (b && !b.disabled) openOrder(b.dataset.orderId); };
+    gridEl.addEventListener("click", onOrderClick); heroGridEl.addEventListener("click", onOrderClick); tickerTrackEl.addEventListener("click", onOrderClick);
+    addonStripEl.addEventListener("click", e => { const b = e.target.closest("button[data-addon-id]"); if (!b) return; selectedAddons.has(b.dataset.addonId) ? selectedAddons.delete(b.dataset.addonId) : selectedAddons.add(b.dataset.addonId); renderAddonStrip(); updateModalSummary(); });
+    document.getElementById("cancel-btn").addEventListener("click", () => dialogEl.close());
 
-    function handleOrderClick(event) {
-      const btn = event.target.closest("button[data-order-id]");
-      if (!btn || btn.disabled) return;
-      openOrder(btn.dataset.orderId);
-    }
-
-    gridEl.addEventListener("click", handleOrderClick);
-    heroGridEl.addEventListener("click", handleOrderClick);
-    tickerTrackEl.addEventListener("click", handleOrderClick);
-
-    addonStripEl.addEventListener("click", event => {
-      const btn = event.target.closest("button[data-addon-id]");
-      if (!btn) return;
-      const id = btn.dataset.addonId;
-      if (selectedAddons.has(id)) selectedAddons.delete(id);
-      else selectedAddons.add(id);
-      renderAddonStrip();
-      updateModalSummary();
-    });
-
-    document.getElementById("cancel-btn").addEventListener("click", () => {
-      dialogEl.close();
-    });
-
-    formEl.addEventListener("submit", async event => {
-      event.preventDefault();
-      if (!SHEET_WEBHOOK_URL || SHEET_WEBHOOK_URL.includes("PASTE_APPS_SCRIPT_WEB_APP_URL_HERE")) {
-        alert("Add your Apps Script webhook URL in index.html first. / أضف رابط Webhook أولاً.");
-        return;
-      }
-
-      const bundle = getOrderItems();
-      if (!bundle.length) return;
-
-      const itemsTotal = bundle.reduce((sum, item) => sum + Number(item.price || 0), 0);
+    formEl.addEventListener("submit", async e => {
+      e.preventDefault();
+      const bundle = getOrderItems(); if (!bundle.length) return;
+      const sum = bundle.reduce((a,i) => a + Number(i.price || 0), 0);
       const fd = new FormData(formEl);
-
-      const payload = {
-        orderId: "ORD-" + Date.now().toString().slice(-6),
-        timestamp: new Date().toISOString(),
-        item: bundle.map(item => `${item.title} (${item.size})`).join(" + "),
-        size: bundle.map(item => item.size).join(", "),
-        price: itemsTotal,
-        shipping: SHIPPING_MAD,
-        total: itemsTotal + SHIPPING_MAD,
-        name: String(fd.get("name") || "").trim(),
-        phone: String(fd.get("phone") || "").trim(),
-        city: String(fd.get("city") || "").trim(),
-        address: String(fd.get("address") || "").trim(),
-        status: "Pending Call",
-        notes: String(fd.get("notes") || "").trim()
-      };
-
       await fetch(SHEET_WEBHOOK_URL, {
-        method: "POST",
-        mode: "no-cors",
-        body: JSON.stringify(payload)
+        method: "POST", mode: "no-cors",
+        body: JSON.stringify({
+          orderId: "ORD-" + Date.now().toString().slice(-6),
+          timestamp: new Date().toISOString(),
+          item: bundle.map(i => `${i.title} (${i.size})`).join(" + "),
+          size: bundle.map(i => i.size).join(", "),
+          price: sum, shipping: SHIPPING_MAD, total: sum + SHIPPING_MAD,
+          name: String(fd.get("name") || "").trim(),
+          phone: String(fd.get("phone") || "").trim(),
+          city: String(fd.get("city") || "").trim(),
+          address: String(fd.get("address") || "").trim(),
+          status: "Pending Call",
+          notes: String(fd.get("notes") || "").trim()
+        })
       });
-
-      formEl.reset();
-      selectedAddons = new Set();
-      dialogEl.close();
+      formEl.reset(); selectedAddons = new Set(); dialogEl.close();
       alert("Order registered. Expect a confirmation call.\nتم تسجيل الطلب. سنتصل بك للتأكيد.");
     });
 
-    renderTicker();
-    renderHero();
-    renderFilters();
-    renderGrid();
+    async function initStore() {
+      try {
+        const res = await fetch("./store.json?v=" + Date.now());
+        if (!res.ok) throw new Error("Missing store.json");
+        const cfg = await res.json();
+
+        SHIPPING_MAD = Number(cfg.shippingMad ?? 20);
+        TICKER_ENABLED = Boolean(cfg.ticker?.enabled ?? true);
+        TICKER_PAUSED = Boolean(cfg.ticker?.paused ?? false);
+        TICKER_SPEED_SEC = Number(cfg.ticker?.speedSec ?? 36);
+        TICKER_ONLY_AVAILABLE = Boolean(cfg.ticker?.onlyAvailable ?? true);
+        TICKER_IDS = Array.isArray(cfg.ticker?.ids) ? cfg.ticker.ids : [];
+
+        HERO_COUNT = Number(cfg.hero?.count ?? 2);
+        HERO_IDS = Array.isArray(cfg.hero?.ids) ? cfg.hero.ids : [];
+        HIDE_SOLD_IN_HERO = Boolean(cfg.hero?.hideSold ?? false);
+        ITEMS = Array.isArray(cfg.items) ? cfg.items : [];
+      } catch (err) {
+        console.warn("store.json load failed:", err);
+      }
+      renderTicker();
+      renderHero();
+      renderFilters();
+      renderGrid();
+    }
+
+    initStore();
   </script>
 </body>
 </html>
