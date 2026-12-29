@@ -6,28 +6,36 @@
   <title>Balawiboss Drop</title>
   <style>
     :root{--bg:#0d0f12;--card:#161a20;--text:#f3f5f7;--muted:#9aa3ad;--accent:#e5e7eb;--border:#262c36}
-    *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}
     header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--border)}
     .filters{display:flex;gap:8px;flex-wrap:wrap}
     button{cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text);padding:8px 12px;border-radius:8px}
     button.active{background:var(--accent);color:#0d0f12;font-weight:600}
+    button:disabled{opacity:.5;cursor:not-allowed}
     .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;padding:20px;max-width:1160px;margin:0 auto}
     .card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-    .card img{width:100%;height:240px;object-fit:cover;background:#111}
+    .card img{width:100%;height:240px;object-fit:cover;background:#111;display:block}
     .body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
     .meta{color:var(--muted);font-size:13px}
     .price{font-weight:700;font-size:16px}
-    .sold .card-wrap{opacity:.5}
+    .sold .card-wrap{opacity:.55}
     .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:#2b313c}
-    dialog{border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);width:min(440px,92vw)}
+    dialog{border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);width:min(460px,92vw)}
     label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
     input{width:100%;padding:9px;margin-top:4px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
     .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+    .addon-strip{display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:thin}
+    .addon-btn{flex:0 0 132px;text-align:left;padding:6px;background:var(--bg)}
+    .addon-btn.selected{border-color:var(--accent);background:#222934}
+    .addon-btn img{width:100%;height:74px;object-fit:cover;border-radius:6px;display:block;margin-bottom:6px}
+    .addon-title{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .addon-meta{font-size:11px;color:var(--muted)}
   </style>
 </head>
 <body>
   <header>
-    <strong id="store-title">BALAWIBOSS DROP</strong>
+    <strong>BALAWIBOSS DROP</strong>
     <div class="filters" id="filters"></div>
   </header>
   <main class="grid" id="grid"></main>
@@ -38,7 +46,7 @@
       <div class="meta" id="modal-summary"></div>
 
       <label>Add Another Item / أضف قطعة أخرى</label>
-      <div id="addon-strip" style="display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:thin"></div>
+      <div class="addon-strip" id="addon-strip"></div>
 
       <label>Full Name / الاسم <input name="name" required /></label>
       <label>Phone / الهاتف <input name="phone" required /></label>
@@ -53,12 +61,12 @@
   </dialog>
 
   <script>
-    const SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxpyYxbiXJ1gqhwEHvNxynRAop9H3PkE138Ar843HUNywBebJurGx88MumeDMOWA4vk/exec";
+    const SHEET_WEBHOOK_URL = "PASTE_APPS_SCRIPT_WEB_APP_URL_HERE";
     const SHIPPING_MAD = 20;
     const ITEMS = [
       { id:"NK-HOODIE-M", title:"Nike Hoodie Oversize", category:"Hoodies", size:"M", condition:"New", price:280, sold:false, img:"./hoodie.jpg" },
       { id:"UB-SWEAT-1", title:"Umbro Sweatshirt", category:"Hoodies", size:"L", condition:"Like New", price:280, sold:false, img:"./umbro.jpg" },
-      { id:"NK-PANTS-1", title:"Nike Pants", category:"Pants", size:"M", condition:"Like New", price:250, sold:false, img:"./nike-pntsblue.jpeg" },
+      { id:"NK-PANTS-1", title:"Nike Pants", category:"Pants", size:"M", condition:"Like New", price:250, sold:false, img:"./pants.jpg" },
       { id:"NK-JKT-1", title:"Nike Jacket 1", category:"Jackets", size:"L", condition:"Like New", price:280, sold:false, img:"./jacket-1.jpg" },
       { id:"NK-JKT-2", title:"Nike Jacket 2", category:"Jackets", size:"L", condition:"Like New", price:280, sold:false, img:"./jacket-2.jpg" },
       { id:"NK-PANTS-2", title:"Nike Pants 2", category:"Pants", size:"L", condition:"Like New", price:280, sold:false, img:"./pants-2.jpg" },
@@ -66,123 +74,191 @@
       { id:"NK-SET-XL", title:"Nike Ensemble Black", category:"Sets", size:"XL", condition:"Like New", price:400, sold:false, img:"./set.jpg" }
     ];
 
-    let activeFilter = "All", selectedItem = null, selectedAddons = new Set();
-    const grid = document.getElementById("grid"), filtersEl = document.getElementById("filters");
-    const dialog = document.getElementById("order-dialog"), form = document.getElementById("order-form");
-    const addonStrip = document.getElementById("addon-strip");
+    let activeFilter = "All";
+    let selectedItem = null;
+    let selectedAddons = new Set();
+
+    const gridEl = document.getElementById("grid");
+    const filtersEl = document.getElementById("filters");
+    const dialogEl = document.getElementById("order-dialog");
+    const formEl = document.getElementById("order-form");
+    const addonStripEl = document.getElementById("addon-strip");
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function renderFilters() {
-      const cats = ["All", "Available", ...new Set(ITEMS.map(i => i.category))];
-      filtersEl.innerHTML = cats.map(c =>
-        `<button class="${c===activeFilter?'active':''}" onclick="setFilter('${c}')">${c}</button>`
-      ).join("");
+      const categories = ["All", "Available", ...new Set(ITEMS.map(item => item.category))];
+      filtersEl.innerHTML = categories.map(cat => {
+        const activeClass = cat === activeFilter ? "active" : "";
+        const safeCat = escapeHtml(cat);
+        return `<button type="button" class="${activeClass}" data-filter="${safeCat}">${safeCat}</button>`;
+      }).join("");
     }
-    window.setFilter = c => { activeFilter = c; renderFilters(); renderGrid(); };
 
     function renderGrid() {
-      const list = ITEMS.filter(i =>
-        activeFilter === "All" ? true : activeFilter === "Available" ? !i.sold : i.category === activeFilter
-      );
-      grid.innerHTML = list.map(i => `
-        <article class="card ${i.sold?'sold':''}">
-          <div class="card-wrap">
-            <img src="${i.img}" alt="${i.title}" />
-            <div class="body">
-              <div><span class="badge">${i.sold?'SOLD':i.condition}</span> <span class="meta">Size ${i.size}</span></div>
-              <strong>${i.title}</strong>
-              <div class="price">${i.price} MAD <span class="meta">+ ${SHIPPING_MAD} MAD shipping</span></div>
-              <button class="${i.sold?'':'active'}" ${i.sold?'disabled':''} onclick="openOrder('${i.id}')">
-                ${i.sold?'Sold Out':'Order (Last Price)'}
-              </button>
+      const visible = ITEMS.filter(item => {
+        if (activeFilter === "All") return true;
+        if (activeFilter === "Available") return !item.sold;
+        return item.category === activeFilter;
+      });
+
+      gridEl.innerHTML = visible.map(item => {
+        const badgeText = item.sold ? "SOLD" : item.condition;
+        const btnText = item.sold ? "Sold Out" : "Order (Last Price)";
+        const btnClass = item.sold ? "" : "active";
+        const disabledAttr = item.sold ? "disabled" : "";
+        return `
+          <article class="card ${item.sold ? "sold" : ""}">
+            <div class="card-wrap">
+              <img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.title)}" />
+              <div class="body">
+                <div>
+                  <span class="badge">${escapeHtml(badgeText)}</span>
+                  <span class="meta">Size ${escapeHtml(item.size)}</span>
+                </div>
+                <strong>${escapeHtml(item.title)}</strong>
+                <div class="price">${Number(item.price)} MAD <span class="meta">+ ${SHIPPING_MAD} MAD shipping / التوصيل</span></div>
+                <button type="button" class="${btnClass}" ${disabledAttr} data-order-id="${escapeHtml(item.id)}">${btnText}</button>
+              </div>
             </div>
-          </div>
-        </article>
-      `).join("");
+          </article>
+        `;
+      }).join("");
     }
 
     function getOrderItems() {
       if (!selectedItem) return [];
-      const extras = ITEMS.filter(i => selectedAddons.has(i.id) && i.id !== selectedItem.id && !i.sold);
+      const extras = ITEMS.filter(
+        item => selectedAddons.has(item.id) && item.id !== selectedItem.id && !item.sold
+      );
       return [selectedItem, ...extras];
     }
 
     function updateModalSummary() {
+      if (!selectedItem) return;
       const bundle = getOrderItems();
-      const itemsTotal = bundle.reduce((sum, i) => sum + i.price, 0);
+      const itemsTotal = bundle.reduce((sum, item) => sum + Number(item.price || 0), 0);
       const grandTotal = itemsTotal + SHIPPING_MAD;
+
       document.getElementById("modal-item").textContent =
-        bundle.length > 1 ? `${bundle.length} Items / ${bundle.length} قطع` : `${selectedItem.title} (${selectedItem.size})`;
+        bundle.length > 1
+          ? `${bundle.length} Items / ${bundle.length} قطع`
+          : `${selectedItem.title} (${selectedItem.size})`;
+
       document.getElementById("modal-summary").textContent =
         `Total: ${grandTotal} MAD (${itemsTotal} + ${SHIPPING_MAD} shipping / التوصيل) / المجموع: ${grandTotal} درهم`;
     }
 
     function renderAddonStrip() {
-      const available = ITEMS.filter(i => !i.sold && i.id !== selectedItem.id);
+      if (!selectedItem) return;
+      const available = ITEMS.filter(item => !item.sold && item.id !== selectedItem.id);
       if (!available.length) {
-        addonStrip.innerHTML = `<span class="meta">No other available items / لا توجد قطع أخرى متاحة</span>`;
+        addonStripEl.innerHTML = `<span class="meta">No other available items / لا توجد قطع أخرى متاحة</span>`;
         return;
       }
-      addonStrip.innerHTML = available.map(i => {
-        const active = selectedAddons.has(i.id);
+
+      addonStripEl.innerHTML = available.map(item => {
+        const isSelected = selectedAddons.has(item.id);
         return `
-          <button type="button" onclick="toggleAddon('${i.id}')" style="flex:0 0 128px;text-align:left;padding:6px;border-color:${active?'var(--accent)':'var(--border)'};background:${active?'#222934':'var(--bg)'}">
-            <img src="${i.img}" alt="${i.title}" style="width:100%;height:74px;object-fit:cover;border-radius:6px;display:block;margin-bottom:6px" />
-            <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${i.title}</div>
-            <div class="meta" style="font-size:11px">${i.size} · ${i.price} MAD ${active ? "✓" : "+"}</div>
+          <button type="button" class="addon-btn ${isSelected ? "selected" : ""}" data-addon-id="${escapeHtml(item.id)}">
+            <img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.title)}" />
+            <div class="addon-title">${escapeHtml(item.title)}</div>
+            <div class="addon-meta">${escapeHtml(item.size)} · ${Number(item.price)} MAD ${isSelected ? "✓" : "+"}</div>
           </button>
         `;
       }).join("");
     }
 
-    window.toggleAddon = id => {
+    function openOrder(id) {
+      const found = ITEMS.find(item => item.id === id);
+      if (!found || found.sold) return;
+      selectedItem = found;
+      selectedAddons = new Set();
+      renderAddonStrip();
+      updateModalSummary();
+      dialogEl.showModal();
+    }
+
+    filtersEl.addEventListener("click", event => {
+      const btn = event.target.closest("button[data-filter]");
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      renderFilters();
+      renderGrid();
+    });
+
+    gridEl.addEventListener("click", event => {
+      const btn = event.target.closest("button[data-order-id]");
+      if (!btn || btn.disabled) return;
+      openOrder(btn.dataset.orderId);
+    });
+
+    addonStripEl.addEventListener("click", event => {
+      const btn = event.target.closest("button[data-addon-id]");
+      if (!btn) return;
+      const id = btn.dataset.addonId;
       if (selectedAddons.has(id)) selectedAddons.delete(id);
       else selectedAddons.add(id);
       renderAddonStrip();
       updateModalSummary();
-    };
+    });
 
-    window.openOrder = id => {
-      selectedItem = ITEMS.find(i => i.id === id);
-      selectedAddons = new Set();
-      renderAddonStrip();
-      updateModalSummary();
-      dialog.showModal();
-    };
+    document.getElementById("cancel-btn").addEventListener("click", () => {
+      dialogEl.close();
+    });
 
-    document.getElementById("cancel-btn").onclick = () => dialog.close();
-    form.onsubmit = async e => {
-      e.preventDefault();
+    formEl.addEventListener("submit", async event => {
+      event.preventDefault();
       if (!SHEET_WEBHOOK_URL || SHEET_WEBHOOK_URL.includes("PASTE_APPS_SCRIPT_WEB_APP_URL_HERE")) {
         alert("Add your Apps Script webhook URL in index.html first. / أضف رابط Webhook أولاً.");
         return;
       }
+
       const bundle = getOrderItems();
-      const itemsTotal = bundle.reduce((sum, i) => sum + i.price, 0);
-      const fd = new FormData(form);
-      const address = fd.get("address") || "";
-      const notes = fd.get("notes") || "";
+      if (!bundle.length) return;
+
+      const itemsTotal = bundle.reduce((sum, item) => sum + Number(item.price || 0), 0);
+      const fd = new FormData(formEl);
+      const address = String(fd.get("address") || "").trim();
+      const notes = String(fd.get("notes") || "").trim();
+
       const payload = {
         orderId: "ORD-" + Date.now().toString().slice(-6),
         timestamp: new Date().toISOString(),
-        item: bundle.map(i => `${i.title} (${i.size})`).join(" + "),
-        size: bundle.map(i => i.size).join(", "),
+        item: bundle.map(item => `${item.title} (${item.size})`).join(" + "),
+        size: bundle.map(item => item.size).join(", "),
         price: itemsTotal,
         shipping: SHIPPING_MAD,
         total: itemsTotal + SHIPPING_MAD,
-        name: fd.get("name"),
-        phone: fd.get("phone"),
-        city: fd.get("city"),
+        name: String(fd.get("name") || "").trim(),
+        phone: String(fd.get("phone") || "").trim(),
+        city: String(fd.get("city") || "").trim(),
         address,
         status: "Pending Call",
         notes
       };
-      await fetch(SHEET_WEBHOOK_URL, { method:"POST", mode:"no-cors", body:JSON.stringify(payload) });
-      form.reset();
-      dialog.close();
-      alert("Order registered. Expect a confirmation call.\nتم تسجيل الطلب. سنتصل بك للتأكيد.");
-    };
 
-    renderFilters(); renderGrid();
+      await fetch(SHEET_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        body: JSON.stringify(payload)
+      });
+
+      formEl.reset();
+      selectedAddons = new Set();
+      dialogEl.close();
+      alert("Order registered. Expect a confirmation call.\nتم تسجيل الطلب. سنتصل بك للتأكيد.");
+    });
+
+    renderFilters();
+    renderGrid();
   </script>
 </body>
 </html>
