@@ -75,26 +75,14 @@
     .section-wrap{max-width:1160px;margin:0 auto;padding:16px 18px 0}
 
     .ticker{
-      overflow:hidden;border:1px solid var(--border);border-radius:14px;
-      background:var(--card);padding:10px 0;margin-bottom:16px;
+      overflow-x:auto;overflow-y:hidden;border:1px solid var(--border);border-radius:14px;
+      background:var(--card);padding:10px 12px;margin-bottom:16px;
+      scrollbar-width:none;-webkit-overflow-scrolling:touch;
       -webkit-user-select:none;user-select:none
     }
+    .ticker::-webkit-scrollbar{display:none}
     .ticker.hidden{display:none}
-    .ticker-track{
-      display:flex;gap:10px;width:max-content;
-      animation:slideX var(--ticker-dur,36s) linear infinite;
-      will-change:transform
-    }
-    .ticker.paused .ticker-track,
-    .ticker.touch-paused .ticker-track,
-    .ticker:hover .ticker-track,
-    .ticker:focus-within .ticker-track{
-      animation-play-state:paused
-    }
-    @keyframes slideX{
-      0%{transform:translate3d(0,0,0)}
-      100%{transform:translate3d(-50%,0,0)}
-    }
+    .ticker-track{display:flex;gap:10px;width:max-content}
     .ticker-pill{
       display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;
       border-radius:999px;border:1px solid var(--border);background:var(--bg);flex:0 0 auto
@@ -258,10 +246,28 @@
     applyTheme(localStorage.getItem("balawiboss_theme") === "light");
     themeBtn.addEventListener("click", () => applyTheme(!document.body.classList.contains("light")));
 
-    // iOS touch pause/resume for the sliding bar
-    tickerEl.addEventListener("touchstart", () => tickerEl.classList.add("touch-paused"), { passive: true });
-    tickerEl.addEventListener("touchend", () => tickerEl.classList.remove("touch-paused"), { passive: true });
-    tickerEl.addEventListener("touchcancel", () => tickerEl.classList.remove("touch-paused"), { passive: true });
+    let tickerRAF = null, tickerPausedByUser = false;
+
+    function startTickerLoop() {
+      if (tickerRAF) cancelAnimationFrame(tickerRAF);
+      const step = () => {
+        if (TICKER_ENABLED && !TICKER_PAUSED && !tickerPausedByUser) {
+          const speedPx = Math.max(0.3, 60 / Math.max(8, Number(TICKER_SPEED_SEC) || 36));
+          tickerEl.scrollLeft += speedPx;
+          if (tickerEl.scrollLeft >= tickerTrackEl.scrollWidth / 2) {
+            tickerEl.scrollLeft -= tickerTrackEl.scrollWidth / 2;
+          }
+        }
+        tickerRAF = requestAnimationFrame(step);
+      };
+      tickerRAF = requestAnimationFrame(step);
+    }
+
+    tickerEl.addEventListener("pointerenter", () => { tickerPausedByUser = true; });
+    tickerEl.addEventListener("pointerleave", () => { tickerPausedByUser = false; });
+    tickerEl.addEventListener("touchstart", () => { tickerPausedByUser = true; }, { passive: true });
+    tickerEl.addEventListener("touchend", () => { setTimeout(() => { tickerPausedByUser = false; }, 600); }, { passive: true });
+    tickerEl.addEventListener("touchcancel", () => { tickerPausedByUser = false; }, { passive: true });
 
     const getCatalogItems = () => ITEMS.filter(i => !i.hidden).slice().sort((a,b) => (a.order ?? 999) - (b.order ?? 999));
 
@@ -317,8 +323,6 @@
 
     function renderTicker() {
       tickerEl.classList.toggle("hidden", !TICKER_ENABLED);
-      tickerEl.classList.toggle("paused", Boolean(TICKER_PAUSED));
-      tickerTrackEl.style.setProperty("--ticker-dur", `${Math.max(8, Number(TICKER_SPEED_SEC) || 36)}s`);
       if (!TICKER_ENABLED) return;
       const items = getTickerItems();
       const pills = items.map(i => `
@@ -327,9 +331,11 @@
           <span>${escapeHtml(i.title)} · ${Number(i.price)} MAD</span>
         </button>`).join("");
       tickerTrackEl.innerHTML = pills + pills;
+      startTickerLoop();
     }
 
     function renderHero() {
+      heroGridEl.style.display = activeFilter === "All" ? "grid" : "none";
       const count = Math.min(3, Math.max(2, Number(HERO_COUNT) || 2));
       heroGridEl.className = `hero-grid cols-${count}`;
       const items = getHeroItems();
@@ -373,7 +379,14 @@
       renderAddonStrip(); updateModalSummary(); dialogEl.showModal();
     }
 
-    filtersEl.addEventListener("click", e => { const b = e.target.closest("button[data-filter]"); if (!b) return; activeFilter = b.dataset.filter; renderFilters(); renderGrid(); });
+    filtersEl.addEventListener("click", e => {
+      const b = e.target.closest("button[data-filter]");
+      if (!b) return;
+      activeFilter = b.dataset.filter;
+      renderFilters();
+      renderHero();
+      renderGrid();
+    });
     const onOrderClick = e => { const b = e.target.closest("button[data-order-id]"); if (b && !b.disabled) openOrder(b.dataset.orderId); };
     gridEl.addEventListener("click", onOrderClick); heroGridEl.addEventListener("click", onOrderClick); tickerTrackEl.addEventListener("click", onOrderClick);
     addonStripEl.addEventListener("click", e => { const b = e.target.closest("button[data-addon-id]"); if (!b) return; selectedAddons.has(b.dataset.addonId) ? selectedAddons.delete(b.dataset.addonId) : selectedAddons.add(b.dataset.addonId); renderAddonStrip(); updateModalSummary(); });
