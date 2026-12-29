@@ -19,7 +19,7 @@
     .price{font-weight:700;font-size:16px}
     .sold .card-wrap{opacity:.5}
     .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:#2b313c}
-    dialog{border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);width:min(420px,92vw)}
+    dialog{border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);width:min(440px,92vw)}
     label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
     input{width:100%;padding:9px;margin-top:4px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
     .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
@@ -36,19 +36,20 @@
     <form id="order-form">
       <h3 id="modal-item" style="margin:0 0 4px"></h3>
       <div class="meta" id="modal-summary"></div>
-      <label>Full Name <input name="name" required /></label>
-      <label>Phone <input name="phone" required /></label>
-      <label>City <input name="city" required /></label>
-      <label>Notes <input name="notes" placeholder="Optional" /></label>
+      <label>Full Name / الاسم <input name="name" required /></label>
+      <label>Phone / الهاتف <input name="phone" required /></label>
+      <label>City / المدينة <input name="city" required /></label>
+      <label>Full Address / العنوان الكامل <input name="address" required /></label>
+      <label>Notes / ملاحظات <input name="notes" placeholder="Optional / اختياري" /></label>
       <div class="actions">
-        <button type="button" id="cancel-btn">Cancel</button>
-        <button type="submit" class="active">Confirm Order</button>
+        <button type="button" id="cancel-btn">Cancel / إلغاء</button>
+        <button type="submit" class="active">Confirm Order / تأكيد الطلب</button>
       </div>
     </form>
   </dialog>
 
   <script>
-    const SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyA_ja9wh1YBz4_eo9r2P2-MBoOg5XvR3U0tOWio12tXdU_MH5ZL5oymMyQln8z3h7K/exec";
+    const SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyzJ_MVJi8M4CAD71FMFqhvxZNdwIkI9PgRoGo9MhIPl2aMtYwByOUrGJR6MzYiJiZq/exec";
     const SHIPPING_MAD = 20;
     const ITEMS = [
       { id:"NK-HOODIE-M", title:"Nike Hoodie Oversize", category:"Hoodies", size:"M", condition:"New", price:280, sold:false, img:"./hoodie.jpg" },
@@ -98,7 +99,7 @@
       selectedItem = ITEMS.find(i => i.id === id);
       document.getElementById("modal-item").textContent = `${selectedItem.title} (${selectedItem.size})`;
       document.getElementById("modal-summary").textContent =
-        `Total: ${selectedItem.price + SHIPPING_MAD} MAD (${selectedItem.price} + ${SHIPPING_MAD} shipping)`;
+        `Total: ${selectedItem.price + SHIPPING_MAD} MAD (${selectedItem.price} + ${SHIPPING_MAD} shipping) / المجموع: ${selectedItem.price + SHIPPING_MAD} درهم`;
       dialog.showModal();
     };
 
@@ -106,10 +107,12 @@
     form.onsubmit = async e => {
       e.preventDefault();
       if (!SHEET_WEBHOOK_URL || SHEET_WEBHOOK_URL.includes("PASTE_APPS_SCRIPT_WEB_APP_URL_HERE")) {
-        alert("Add your Apps Script webhook URL in index.html first.");
+        alert("Add your Apps Script webhook URL in index.html first. / أضف رابط Webhook أولاً.");
         return;
       }
       const fd = new FormData(form);
+      const address = fd.get("address") || "";
+      const notes = fd.get("notes") || "";
       const payload = {
         orderId: "ORD-" + Date.now().toString().slice(-6),
         timestamp: new Date().toISOString(),
@@ -117,10 +120,13 @@
         price: selectedItem.price, shipping: SHIPPING_MAD,
         total: selectedItem.price + SHIPPING_MAD,
         name: fd.get("name"), phone: fd.get("phone"),
-        city: fd.get("city"), status: "Pending Call", notes: fd.get("notes") || ""
+        city: fd.get("city"), address, status: "Pending Call",
+        notes: address ? `Address: ${address}${notes ? " | " + notes : ""}` : notes
       };
       await fetch(SHEET_WEBHOOK_URL, { method:"POST", mode:"no-cors", body:JSON.stringify(payload) });
-      form.reset(); dialog.close(); alert("Order registered. Expect a confirmation call.");
+      form.reset();
+      dialog.close();
+      alert("Order registered. Expect a confirmation call.\nتم تسجيل الطلب. سنتصل بك للتأكيد.");
     };
 
     renderFilters(); renderGrid();
