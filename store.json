@@ -8,8 +8,8 @@
     "ids": []
   },
   "hero": {
-    "count": 2,
-    "ids": ["IMG-2485","IMG-2721"],
+    "count": 3,
+    "ids": ["IMG-2485", "IMG-2721", "IMG-3011"],
     "hideSold": false
   },
   "items": [
@@ -43,7 +43,7 @@
     { "id": "IMG-2285", "title": "Nike dri-fit", "category": "Sweatshirts", "size": "M", "condition": "Like New", "price": 180, "sold": true, "hidden": false, "featured": false, "order": 28, "img": "./IMG_2285 Medium.jpeg" },
     { "id": "IMG-2288", "title": "Nike oversize pants", "category": "Pants", "size": "2XL", "condition": "Good", "price": 150, "sold": false, "hidden": false, "featured": false, "order": 29, "img": "./IMG_2288 Medium.jpeg" },
     { "id": "IMG-2295", "title": "Slazenger pants", "category": "Pants", "size": "M", "condition": "Good", "price": 120, "sold": false, "hidden": false, "featured": false, "order": 30, "img": "./IMG_2295 Medium.jpeg" },
-    { "id": "IMG-2298", "title": "Nike short", "category": "Shorts", "size": "S", "condition": "Like New", "price": 180, "sold": false, "hidden": false, "featured": false, "order": 31, "img": "./IMG_2298 Medium.jpeg" }
+    { "id": "IMG-2298", "title": "Nike short", "category": "Shorts", "size": "S", "condition": "Like New", "price": 180, "sold": false, "hidden": false, "featured": false, "order": 31, "img": "./IMG_2298 Medium.jpeg" },
     { "id": "IMG-2427", "title": "Nike pants", "category": "Pants", "size": "M", "condition": "Like New", "price": 200, "sold": false, "hidden": false, "featured": false, "order": 32, "img": "./IMG_2427 Medium.jpeg" },
     { "id": "IMG-2440", "title": "Nike dry-fit sweatshirt", "category": "Sweatshirts", "size": "L", "condition": "Like New", "oldPrice": 200, "price": 160, "sold": false, "hidden": false, "featured": false, "order": 33, "img": "./IMG_2440 Medium.jpeg" },
     { "id": "IMG-2447", "title": "Nike pants", "category": "Pants", "size": "S", "condition": "Like New", "price": 150, "sold": false, "hidden": false, "featured": false, "order": 34, "img": "./IMG_2447 Medium.jpeg" },
