@@ -9,7 +9,7 @@
   },
   "hero": {
     "count": 2,
-    "ids": [],
+    "ids": ["IMG-2485","IMG-2721","IMG-3011" ],
     "hideSold": false
   },
   "items": [
@@ -77,6 +77,5 @@
     { "id": "IMG-3032", "title": "Reebok jacket", "category": "Jackets", "size": "2XL", "condition": "Like New", "oldPrice": 200, "price": 150, "sold": false, "hidden": false, "featured": false, "order": 60, "img": "./IMG_3032 Large.jpeg" },
     { "id": "IMG-3035", "title": "Lonsdale pants oversize", "category": "Pants", "size": "XL", "condition": "New", "oldPrice": 200, "price": 160, "sold": false, "hidden": false, "featured": false, "order": 61, "img": "./IMG_3035 Large.jpeg" },
     { "id": "NIKE-PNTSBLUE", "title": "Nike oversize pants", "category": "Pants", "size": "L", "condition": "Good", "price": 200, "sold": false, "hidden": false, "featured": false, "order": 62, "img": "./nike-pntsblue.jpeg" }
-  ]
   ]
 }
