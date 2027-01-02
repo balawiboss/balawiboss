@@ -14,7 +14,7 @@
   },
   "items": [
     { "id": "IMG-0455", "title": "Adidas short", "category": "Shorts", "size": "L", "condition": "Like New", "price": 110, "sold": false, "hidden": false, "featured": false, "isNew": false, "order": 1, "img": "./IMG_0455 Medium.jpeg" },
-    { "id": "IMG-0460", "title": "Lonsdale pants", "category": "Pants", "size": "L", "condition": "Like New", "price": 250, "sold": false, "hidden": false, "featured": false, "isNew": true, "order": 2, "img": "./IMG_0460 Medium.jpeg" },
+    { "id": "IMG-0460", "title": "Lonsdale pants", "category": "Pants", "size": "L", "condition": "Like New", "price": 250, "sold": false, "hidden": false, "featured": false, "isNew": false, "order": 2, "img": "./IMG_0460 Medium.jpeg" },
     { "id": "IMG-0563", "title": "Adidas short", "category": "Shorts", "size": "M", "condition": "Like New", "price": 160, "sold": false, "hidden": false, "featured": false, "isNew": false, "order": 3, "img": "./IMG_0563 Medium.jpeg" },
     { "id": "IMG-0566", "title": "Nike t shirt", "category": "T-shirts", "size": "M", "condition": "Like New", "price": 250, "sold": false, "hidden": false, "featured": false, "isNew": false, "order": 4, "img": "./IMG_0566 Medium.jpeg" },
     { "id": "IMG-0570", "title": "Gymshark t shirt", "category": "T-shirts", "size": "L", "condition": "Good", "price": 150, "sold": false, "hidden": false, "featured": false, "isNew": false, "order": 5, "img": "./IMG_0570 Medium.jpeg" },
