@@ -104,6 +104,10 @@
     .status-pill.is-sold .status-dot{
       background:var(--bad);box-shadow:0 0 8px var(--bad)
     }
+    .new-ribbon{
+      position:absolute;top:0;right:0;width:94px;height:94px;z-index:3;
+      filter:drop-shadow(1px 2px 2px rgba(0,0,0,.3));pointer-events:none
+    }
 
     .hero-grid{display:grid;gap:16px;margin-bottom:6px}
     .hero-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -335,6 +339,7 @@ function priceMarkup(item) {
           <div class="card-wrap">
             <div class="img-box">
               <span class="status-pill ${statusClass}"><span class="status-dot" aria-hidden="true"></span>${statusLabel}</span>
+              ${item.isNew === true && !item.sold ? `<svg class="new-ribbon" viewBox="0 0 100 100" role="img" aria-label="New item"><g transform="rotate(45 50 50)"><path d="M14 39h72v24l-11-7-10 7-11-7-10 7-11-7-19 7z" fill="#6b1717" opacity=".85"/><path d="M15 34h70v24H15z" fill="#dc2626"/><text x="50" y="50" fill="#fff" font-size="14" font-weight="800" font-style="italic" text-anchor="middle" dominant-baseline="middle">NEW</text></g></svg>` : ""}
               <img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.classList.add('img-fallback')" />
             </div>
             <div class="body">
@@ -369,12 +374,12 @@ function priceMarkup(item) {
     }
 
     function renderFilters() {
-      const cats = ["All", "Available", ...new Set(getCatalogItems().map(i => i.category))];
+      const cats = ["All", "Available", "New", ...new Set(getCatalogItems().map(i => i.category))];
       filtersEl.innerHTML = cats.map(c => `<button type="button" class="${c === activeFilter ? "active" : ""}" data-filter="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("");
     }
 
     function renderGrid() {
-      const visible = getCatalogItems().filter(i => activeFilter === "All" ? true : activeFilter === "Available" ? !i.sold : i.category === activeFilter);
+      const visible = getCatalogItems().filter(i => activeFilter === "All" ? true : activeFilter === "Available" ? !i.sold : activeFilter === "New" ? i.isNew === true && !i.hidden && !i.sold : i.category === activeFilter);
       gridEl.innerHTML = visible.map(i => cardMarkup(i, false)).join("");
     }
 
