@@ -9,7 +9,7 @@
   },
   "hero": {
     "count": 3,
-    "ids": "[IMG-3011, "IMG-2721", "IMG-3011"],
+    "ids": ["IMG-3011", "IMG-2721", "IMG-3011"],
     "hideSold": false
   },
   "items": [
